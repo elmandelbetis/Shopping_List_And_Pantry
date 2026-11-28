@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Despensa del hogar</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page-bg: #f3f7f2; --text: #20332b; --surface: #ffffff;
+      --field: #ffffff; --border: #b8c9bd; --line: #e1e9e2; --table-head: #edf4ee;
+      --shadow: #193c2812; --header: #26734d;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page-bg: #151a17; --text: #e7eee8; --surface: #202824;
+      --field: #18201b; --border: #526157; --line: #39463e; --table-head: #2b3830;
+      --shadow: #00000040; --header: #1b3325;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--page-bg); color: var(--text); font: 16px/1.5 Inter, Aptos, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.25rem 2rem; color: white; background: var(--header); }
+    header h1 { margin: 0 0 .25rem; font-size: clamp(1.6rem, 5vw, 2.3rem); }
+    header p { margin: 0; }
+    main { width: calc(100% - 1.5rem); max-width: 1680px; margin: 1rem auto; }
+    .top-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: stretch; } .top-cards > .panel { min-height: 560px; }
+    .panel { min-width: 0; margin-bottom: 1rem; padding: 1.4rem; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 3px 14px var(--shadow); }
+    h2 { margin: 0 0 1rem; font-size: 1.3rem; }
+    form { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-content: start; }
+    label { display: grid; gap: .35rem; font-weight: 600; }
+    input, select { width: 100%; min-height: 48px; padding: .7rem; border: 1px solid var(--border); border-radius: 9px; background: var(--field); color: var(--text); font: inherit; }
+    button { min-height: 42px; padding: .55rem .8rem; border: 0; border-radius: 9px; color: white; background: #26734d; font: inherit; font-weight: 700; cursor: pointer; }
+    button:hover { background: #1c5e3d; }
+    form button { grid-column: 1 / -1; }
+    #message { min-height: 1.4rem; margin: .8rem 0 0; font-weight: 700; }
+    .error { color: #a12626; } .success { color: #26734d; }
+    .table-scroll { height: 440px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: .75rem .6rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+    th { position: sticky; top: 0; z-index: 1; background: var(--table-head); }
+    tfoot th, tfoot td { font-weight: 700; }
+    th button { min-height: 36px; padding: .3rem; color: #20332b; background: transparent; text-align: left; }
+    th button:hover { color: #26734d; background: transparent; }
+    :root[data-theme="dark"] th button, :root[data-theme="dark"] th button:hover { color: #ffffff; }
+    .buy-control { display: flex; gap: .4rem; align-items: center; }
+    .buy-control select { min-width: 65px; width: 72px; min-height: 40px; padding: .35rem; }
+    .buy-control button { min-height: 40px; }
+    .pantry-panel { width: 100%; }
+    .empty { padding: 1rem; color: var(--text); opacity: .7; text-align: center; }
+    .needed { color: #a12626; font-weight: 700; }
+    :root[data-theme="dark"] .needed { color: #ff9292; } .delete-button { color: #9b2929; background: #fbe8e6; } .pantry-action { white-space: nowrap; } button:disabled { opacity: .5; cursor: not-allowed; }
+    @media (max-width: 760px) {
+      main { width: calc(100% - .75rem); margin: .5rem auto; }
+      header { padding: 1rem; } .top-cards { grid-template-columns: 1fr; gap: 0; } .top-cards > .panel { min-height: auto; }
+      .panel { padding: 1rem; border-radius: 13px; }
+      .table-scroll { height: 360px; }
+      #shopping-table { min-width: 580px; }
+      form { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div><h1>Despensa del hogar</h1><p>Lista de compra e inventario</p></div>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">🌙 Modo oscuro</button>
+  </header>
+  <main>
+    <div class="top-cards">
+      <section class="panel">
+        <h2>Añadir a la lista</h2>
+        <form id="item-form">
+          <label>Elemento<input name="product" required></label>
+          <label>Cantidad<input name="quantity" type="number" min="1" step="1" required></label>
+          <label>Categoría
+            <select name="category" required>
+              <option value="">Elige una categoría</option>
+              <option>Comida</option><option>Limpieza</option><option>Cuidado Personal</option>
+              <option>Electricidad y Electrónica</option><option>Bricolaje</option>
+              <option>Jardinería</option><option>Mecánica</option><option>Otros</option>
+              <option>Salud y productos farmacéuticos</option>
+            </select>
+          </label>
+          <label>Precio estimado por unidad (€)<input name="estimatedPrice" type="number" min="0" step="0.01" required></label>
+          <button type="submit">Añadir elemento</button>
+        </form>
+        <p id="message" role="status" aria-live="polite"></p>
+      </section>
+      <section class="panel">
+        <h2>Lista de la compra</h2>
+        <div class="table-scroll">
+          <table id="shopping-table">
+            <thead><tr>
+              <th><button type="button" data-sort="product">Elemento ↕</button></th>
+              <th><button type="button" data-sort="quantity">Cantidad ↕</button></th>
+              <th><button type="button" data-sort="category">Categoría ↕</button></th>
+              <th><button type="button" data-sort="estimatedPrice">Precio/unidad ↕</button></th><th>Comprados</th><th>Acción</th>
+            </tr></thead>
+            <tbody id="shopping"></tbody>
+            <tfoot><tr><th colspan="3">Coste total estimado</th><td id="shopping-total">0,00 €</td><td></td></tr></tfoot>
+          </table>
+        </div>
+      </section>
+    </div>
+    <section class="panel pantry-panel">
+      <h2>Inventario de la despensa</h2>
+      <div class="table-scroll">
+        <table><thead><tr><th>Elemento</th><th>Cantidad</th><th>Consumir</th></tr></thead>
+          <tbody id="pantry"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script>
+    const message = document.getElementById('message');
+    const themeButton = document.getElementById('theme-toggle');
+    const savedTheme = localStorage.getItem('pantry-theme') || 'light';
+    document.documentElement.dataset.theme = savedTheme;
+    updateThemeButton();
+
+    themeButton.addEventListener('click', () => {
+      const dark = document.documentElement.dataset.theme !== 'dark';
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      localStorage.setItem('pantry-theme', dark ? 'dark' : 'light');
+      updateThemeButton();
+    });
+
+    function updateThemeButton() {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      themeButton.textContent = dark ? '☀️ Modo claro' : '🌙 Modo oscuro';
+      themeButton.setAttribute('aria-pressed', String(dark));
+    }
+    let allItems = [];
+    let sortKey = 'product';
+    let sortDirection = 1;
+
+    function showMessage(text, error) {
+      message.textContent = text;
+      message.className = error ? 'error' : 'success';
+    }
+
+    function loadItems() {
+      google.script.run.withSuccessHandler(items => {
+        allItems = items;
+        renderItems();
+      }).withFailureHandler(error => showMessage(error.message, true)).getItems();
+    }
+
+    function renderItems() {
+      const shoppingBody = document.getElementById('shopping');
+      const pantryBody = document.getElementById('pantry');
+      shoppingBody.replaceChildren();
+      pantryBody.replaceChildren();
+
+      const shopping = allItems.filter(item => item.status.toLowerCase() === 'shopping');
+      shopping.sort((a, b) => {
+        let result;
+        if (sortKey === 'quantity' || sortKey === 'estimatedPrice') {
+          result = Number(a[sortKey]) - Number(b[sortKey]);
+        } else result = a[sortKey].localeCompare(b[sortKey], 'es', { sensitivity: 'base' });
+        return result * sortDirection;
+      });
+
+      shopping.forEach(item => {
+        const row = document.createElement('tr');
+        addCell(row, item.product);
+        addCell(row, item.quantity);
+        addCell(row, item.category);
+        addCell(row, item.estimatedPrice + ' €');
+
+        const controlCell = document.createElement('td');
+        const control = document.createElement('div');
+        control.className = 'buy-control';
+        const selector = document.createElement('select');
+        selector.setAttribute('aria-label', 'Elementos comprados de ' + item.product);
+        const total = Math.max(0, Math.floor(Number(item.quantity)) || 0);
+        for (let count = 0; count <= total; count++) {
+          const option = document.createElement('option');
+          option.value = count;
+          option.textContent = count;
+          selector.append(option);
+        }
+        const save = document.createElement('button');
+        save.type = 'button';
+        save.textContent = 'Guardar';
+        save.addEventListener('click', () => savePurchase(item.rowNumber, selector.value));
+        control.append(selector, save);
+        controlCell.append(control);
+        row.append(controlCell);
+        const deleteCell = document.createElement('td');
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'delete-button';
+        deleteButton.textContent = 'Eliminar';
+        deleteButton.addEventListener('click', () => deleteShoppingItem(item.rowNumber));
+        deleteCell.append(deleteButton);
+        row.append(deleteCell);
+        shoppingBody.append(row);
+      });
+
+      const estimatedTotal = shopping.reduce((sum, item) =>
+        sum + (Number(item.quantity) || 0) * (Number(item.estimatedPrice) || 0), 0);
+      document.getElementById('shopping-total').textContent =
+        estimatedTotal.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
+
+      const pantryItems = allItems.filter(item => item.status.toLowerCase() === 'pantry');
+      pantryItems.forEach(item => {
+        const row = document.createElement('tr');
+        addCell(row, item.product);
+        const quantity = document.createElement('td');
+        const currentQuantity = Number(item.quantity);
+        quantity.textContent = item.quantity;
+        if (currentQuantity === 0) {
+          quantity.textContent = '0 — Es necesario volver a comprar';
+          quantity.className = 'needed';
+        }
+        row.append(quantity);
+
+        const actionCell = document.createElement('td');
+        actionCell.className = 'pantry-action';
+        const decrease = document.createElement('button');
+        decrease.type = 'button';
+        decrease.textContent = '−1';
+        decrease.setAttribute('aria-label', 'Restar una unidad a ' + item.product);
+        decrease.disabled = currentQuantity <= 0;
+        decrease.addEventListener('click', () => decreasePantryItem(item.rowNumber));
+        actionCell.append(decrease);
+        row.append(actionCell);
+        pantryBody.append(row);
+      });
+      if (!shopping.length) addEmptyRow(shoppingBody, 6, 'La lista está vacía.');
+      if (!pantryItems.length) addEmptyRow(pantryBody, 3, 'La despensa está vacía.');
+      updateSortLabels();
+    }
+
+    function addCell(row, text) {
+      const cell = document.createElement('td');
+      cell.textContent = text;
+      row.append(cell);
+    }
+
+    function addEmptyRow(body, columns, text) {
+      const row = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = columns;
+      cell.className = 'empty';
+      cell.textContent = text;
+      row.append(cell);
+      body.append(row);
+    }
+
+    function updateSortLabels() {
+      document.querySelectorAll('[data-sort]').forEach(button => {
+        const key = button.dataset.sort;
+        const labels = { product: 'Elemento', quantity: 'Cantidad', category: 'Categoría', estimatedPrice: 'Precio/unidad' };
+        const arrow = key === sortKey ? (sortDirection === 1 ? ' ↑' : ' ↓') : ' ↕';
+        button.textContent = labels[key] + arrow;
+      });
+    }
+
+    document.querySelectorAll('[data-sort]').forEach(button => {
+      button.addEventListener('click', () => {
+        const key = button.dataset.sort;
+        if (key === sortKey) sortDirection *= -1;
+        else {
+          sortKey = key;
+          sortDirection = (key === 'quantity' || key === 'estimatedPrice') ? -1 : 1;
+        }
+        renderItems();
+      });
+    });
+
+    function deleteShoppingItem(rowNumber) {
+      google.script.run.withSuccessHandler(items => {
+        allItems = items;
+        renderItems();
+        showMessage('Elemento eliminado de la lista.', false);
+      }).withFailureHandler(error => showMessage(error.message, true)).deleteItem(rowNumber);
+    }
+
+    function decreasePantryItem(rowNumber) {
+      google.script.run.withSuccessHandler(items => {
+        allItems = items;
+        renderItems();
+        showMessage('Se ha restado una unidad de la despensa.', false);
+      }).withFailureHandler(error => showMessage(error.message, true))
+        .decreasePantryQuantity(rowNumber);
+    }
+
+    function savePurchase(rowNumber, purchased) {
+      google.script.run.withSuccessHandler(items => {
+        allItems = items;
+        renderItems();
+        showMessage(Number(purchased) ? 'Compra guardada y despensa actualizada.' : 'No se han cambiado cantidades.', false);
+      }).withFailureHandler(error => showMessage(error.message, true))
+        .savePurchase(rowNumber, Number(purchased));
+    }
+
+    document.getElementById('item-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      if (!form.reportValidity()) return;
+      const data = Object.fromEntries(new FormData(form));
+      google.script.run.withSuccessHandler(items => {
+        allItems = items;
+        form.reset();
+        renderItems();
+        showMessage('Elemento añadido a la lista.', false);
+      }).withFailureHandler(error => showMessage(error.message, true)).addItem(data);
+    });
+
+    loadItems();
+  </script>
+</body>
+</html>
+
+
+
+
