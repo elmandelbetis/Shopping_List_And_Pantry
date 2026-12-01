@@ -4,316 +4,683 @@
   <base target="_top">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Despensa del hogar</title>
+  <title>Shopping List and Pantry - Lista de la Compra y Despensa del hogar</title>
   <style>
-    :root {
-      color-scheme: light;
-      --page-bg: #f3f7f2; --text: #20332b; --surface: #ffffff;
-      --field: #ffffff; --border: #b8c9bd; --line: #e1e9e2; --table-head: #edf4ee;
-      --shadow: #193c2812; --header: #26734d;
-    }
-    :root[data-theme="dark"] {
-      color-scheme: dark;
-      --page-bg: #151a17; --text: #e7eee8; --surface: #202824;
-      --field: #18201b; --border: #526157; --line: #39463e; --table-head: #2b3830;
-      --shadow: #00000040; --header: #1b3325;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--page-bg); color: var(--text); font: 16px/1.5 Inter, Aptos, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.25rem 2rem; color: white; background: var(--header); }
-    header h1 { margin: 0 0 .25rem; font-size: clamp(1.6rem, 5vw, 2.3rem); }
-    header p { margin: 0; }
-    main { width: calc(100% - 1.5rem); max-width: 1680px; margin: 1rem auto; }
-    .top-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: stretch; } .top-cards > .panel { min-height: 560px; }
-    .panel { min-width: 0; margin-bottom: 1rem; padding: 1.4rem; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 3px 14px var(--shadow); }
-    h2 { margin: 0 0 1rem; font-size: 1.3rem; }
-    form { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-content: start; }
-    label { display: grid; gap: .35rem; font-weight: 600; }
-    input, select { width: 100%; min-height: 48px; padding: .7rem; border: 1px solid var(--border); border-radius: 9px; background: var(--field); color: var(--text); font: inherit; }
-    button { min-height: 42px; padding: .55rem .8rem; border: 0; border-radius: 9px; color: white; background: #26734d; font: inherit; font-weight: 700; cursor: pointer; }
-    button:hover { background: #1c5e3d; }
-    form button { grid-column: 1 / -1; }
-    #message { min-height: 1.4rem; margin: .8rem 0 0; font-weight: 700; }
-    .error { color: #a12626; } .success { color: #26734d; }
-    .table-scroll { height: 440px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { padding: .75rem .6rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
-    th { position: sticky; top: 0; z-index: 1; background: var(--table-head); }
-    tfoot th, tfoot td { font-weight: 700; }
-    th button { min-height: 36px; padding: .3rem; color: #20332b; background: transparent; text-align: left; }
-    th button:hover { color: #26734d; background: transparent; }
-    :root[data-theme="dark"] th button, :root[data-theme="dark"] th button:hover { color: #ffffff; }
-    .buy-control { display: flex; gap: .4rem; align-items: center; }
-    .buy-control select { min-width: 65px; width: 72px; min-height: 40px; padding: .35rem; }
-    .buy-control button { min-height: 40px; }
-    .pantry-panel { width: 100%; }
-    .empty { padding: 1rem; color: var(--text); opacity: .7; text-align: center; }
-    .needed { color: #a12626; font-weight: 700; }
-    :root[data-theme="dark"] .needed { color: #ff9292; } .delete-button { color: #9b2929; background: #fbe8e6; } .pantry-action { white-space: nowrap; } button:disabled { opacity: .5; cursor: not-allowed; }
-    @media (max-width: 760px) {
-      main { width: calc(100% - .75rem); margin: .5rem auto; }
-      header { padding: 1rem; } .top-cards { grid-template-columns: 1fr; gap: 0; } .top-cards > .panel { min-height: auto; }
-      .panel { padding: 1rem; border-radius: 13px; }
-      .table-scroll { height: 360px; }
-      #shopping-table { min-width: 580px; }
-      form { grid-template-columns: 1fr; }
+    :root{color-scheme:light;--bg:#f3f7f2;--text:#20332b;--surface:#fff;--field:#fff;--border:#b8c9bd;--line:#e1e9e2;--head:#edf4ee;--shadow:#193c2812;--green:#2563a6;--green-hover:#184b83;--header:#1f5f9e;--muted:#617168;--red:#a12626;--red-bg:#fbe8e6;--today:#dcecff}
+    :root[data-theme=dark]{color-scheme:dark;--bg:#111923;--text:#e6eef7;--surface:#1c2835;--field:#182331;--border:#40566d;--line:#2d4155;--head:#24374a;--shadow:#0004;--green:#5da9f6;--green-hover:#82c0ff;--header:#102f4c;--muted:#aab8ae;--red:#ff9292;--red-bg:#482b2b;--today:#223c59}
+    :root[data-style=aero]{color-scheme:light;--bg:#c9e2f6;--text:#17324b;--surface:#ffffffa8;--field:#ffffffb8;--border:#7ca9cc;--line:#ffffffa8;--head:#e9f5ffb8;--shadow:#21496926;--green:#2675b9;--green-hover:#185d98;--header:#15588f;--muted:#4e6d87;--red:#b63434;--red-bg:#ffe6e6;--today:#c8e8ff}
+    :root[data-style=aero][data-theme=dark]{color-scheme:light;--bg:#c9e2f6;--text:#17324b;--surface:#ffffffa8;--field:#ffffffb8;--border:#7ca9cc;--line:#ffffffa8;--head:#e9f5ffb8;--shadow:#21496926;--green:#2675b9;--green-hover:#185d98;--header:#15588f;--muted:#4e6d87;--red:#b63434;--red-bg:#ffe6e6;--today:#c8e8ff}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Inter,Aptos,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button,input,select{font:inherit}
+    button{min-height:42px;padding:.55rem .8rem;border:0;border-radius:9px;color:white;background:var(--green);font-weight:700;cursor:pointer}
+    button:hover{background:var(--green-hover)}
+    button:disabled{opacity:.5;cursor:not-allowed}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.5rem;color:white;background:var(--header)}
+    :root[data-style=aero] body{background:radial-gradient(ellipse at 15% 5%,var(--aero-bg3) 0,transparent 42%),linear-gradient(140deg,var(--aero-bg1),var(--aero-bg2) 55%,var(--aero-bg3))}
+    :root[data-style=aero] .topbar{background:linear-gradient(120deg,var(--header),color-mix(in srgb,var(--header) 72%,#ffffff));color:#fff;border-bottom:1px solid #ffffffc9;backdrop-filter:blur(16px)}
+    :root[data-style=aero] .panel,:root[data-style=aero] .sidebar{backdrop-filter:blur(18px);border-color:var(--glass-border);box-shadow:0 12px 30px var(--shadow)}
+    :root[data-style=aero] .panel{border-radius:20px}
+    :root[data-style=aero] button{color:var(--text);background:linear-gradient(180deg,#ffffff,var(--glass-soft));border:1px solid var(--glass-border);border-radius:16px;box-shadow:inset 0 1px #fff,0 3px 8px var(--shadow);text-shadow:0 1px #fff}
+    :root[data-style=aero] button:hover{background:linear-gradient(180deg,#fff,var(--glass-hover));box-shadow:inset 0 1px #fff,0 5px 12px var(--shadow)}
+    :root[data-style=aero] th button,:root[data-style=aero] th button:hover{color:var(--text);background:transparent;border:0;border-radius:0;box-shadow:none;text-shadow:none}
+    :root[data-style=aero] button.consume-button,:root[data-style=aero] button.delete-button{color:#fff;background:linear-gradient(180deg,var(--green),var(--green-hover));border-color:var(--green-hover);text-shadow:none}
+    :root[data-style=aero] button.consume-button:hover,:root[data-style=aero] button.delete-button:hover{background:var(--green-hover)}
+
+    :root[data-style=aero] button.day.can{color:var(--day-can-text);background:var(--day-can);border-color:var(--day-can-border);text-shadow:none}
+    :root[data-style=aero] button.day.cannot,:root[data-style=aero] button.day.holiday{color:var(--red);background:var(--day-stop);border-color:var(--red-border);text-shadow:none}
+    :root[data-style=aero] .topbar button{background:linear-gradient(180deg,#ffffffed,var(--glass-soft))}
+    :root[data-style=aero] .icon-button{border-radius:50%;width:44px;padding:.5rem;color:var(--green);background:var(--glass-soft);border:1px solid var(--glass-border)}
+    :root[data-style=aero] #language-toggle,:root[data-style=aero] #style-toggle,:root[data-style=aero] #logout-button{width:auto;border-radius:999px}
+    :root[data-style=aero] #logout-button{min-width:44px;padding:.5rem .85rem}
+    :root[data-style=aero] .nav-button{border-radius:999px}
+    :root[data-style=aero] input,:root[data-style=aero] select{backdrop-filter:blur(10px)}
+    :root:not([data-theme=dark]) .calendar-head .icon-button{color:var(--green)}
+    .brand h1{margin:0;font-size:clamp(1.35rem,3vw,2rem)}
+    .brand p{margin:.1rem 0 0}
+    .top-actions{display:flex;gap:.5rem;align-items:center}
+    .palette-control{display:flex;align-items:center;gap:.35rem;font-size:.8rem}
+    .palette-control select{min-height:42px;width:auto;padding:.45rem .65rem;background:var(--top-control-bg);color:inherit;border:1px solid var(--top-control-border)}
+    .palette-control option{color:#17324b;background:#fff}
+    .icon-button{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:42px;color:white;background:#ffffff1a;border:1px solid #ffffff75}
+    .icon-button:hover{background:#ffffff30}
+    .icon-button svg,.nav-button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .app-shell{display:grid;grid-template-columns:235px minmax(0,1fr);min-height:calc(100vh - 82px)}
+    .sidebar{padding:1.2rem .8rem;border-right:1px solid var(--line);background:var(--surface)}
+    .nav-menu{display:grid;gap:.45rem}
+    .nav-button{display:flex;align-items:center;gap:.75rem;width:100%;padding:.75rem .85rem;color:var(--text);background:transparent;text-align:left}
+    .nav-button:hover,.nav-button.active{background:var(--head);color:var(--green)}
+    :root[data-style=aero] .nav-button:hover,:root[data-style=aero] .nav-button.active{background:var(--head);color:var(--green);border-color:var(--glass-border);box-shadow:0 2px 8px var(--shadow)}
+    .app-content{min-width:0}
+    main{width:calc(100% - 1.5rem);max-width:1680px;margin:1rem auto}
+    .view[hidden]{display:none}
+    .top-cards{display:grid;grid-template-columns:minmax(320px,.82fr) minmax(0,1.18fr);gap:1rem;align-items:stretch}
+    .panel{min-width:0;margin-bottom:1rem;padding:1.4rem;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 14px var(--shadow)}
+    .top-cards .panel{min-height:560px}
+    h2{margin:0 0 1rem;font-size:1.3rem}
+    form{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(120px,.65fr);gap:1rem;align-content:start}
+    label{display:grid;gap:.35rem;font-weight:600}
+    input,select{width:100%;min-height:48px;padding:.7rem;border:1px solid var(--border);border-radius:9px;background:var(--field);color:var(--text)}
+    form button{grid-column:1/-1}
+    #message{min-height:1.4rem;margin:.8rem 0 0;font-weight:700}
+    .error{color:var(--red)}.success{color:var(--green)}
+    .table-scroll{height:440px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:.75rem .6rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+    th{position:sticky;top:0;z-index:1;background:var(--head)}
+    th button{min-height:36px;padding:.3rem;color:var(--text);background:transparent;text-align:left}
+    th button:hover{color:var(--green);background:transparent}
+    :root[data-theme=dark] th button,:root[data-theme=dark] th button:hover{color:white}
+    tfoot th,tfoot td{font-weight:700}
+    .buy-control{display:flex;align-items:center;gap:.4rem}
+    .buy-control select{width:72px;min-width:65px;min-height:40px;padding:.35rem}
+    .buy-control button{min-height:40px}
+    .delete-button,.consume-button{color:#fff;background:var(--green)}.delete-button:hover,.consume-button:hover{background:var(--green-hover)}
+    .pantry-action{white-space:nowrap}.filter-label{max-width:380px;margin:0 0 1rem}
+    .empty{padding:1rem;color:var(--muted);text-align:center}
+    .needed{color:var(--red);font-weight:700}
+    .calendar-panel{max-width:900px;margin-inline:auto}
+    .calendar-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem}
+    .calendar-head h2{margin:0;text-transform:capitalize}
+    .calendar-nav{display:flex;gap:.5rem}
+    .calendar-nav button{display:inline-flex;align-items:center;justify-content:center;gap:.4rem}
+    .calendar-nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+    .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.35rem}
+    .weekday{padding:.5rem .2rem;color:var(--muted);font-weight:700;text-align:center}
+    .day{min-height:75px;padding:.4rem;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:10px;text-align:left}
+    .day:hover{background:var(--head)}
+    .day.empty{visibility:hidden}
+    .day.today{outline:2px solid var(--green)}
+    .day.can{background:var(--day-can);color:var(--day-can-text);border-color:var(--day-can-border)}
+    .day.cannot,.day.holiday{background:var(--day-stop);color:var(--red);border-color:var(--red-border)}
+
+
+    .day-number{display:block;font-weight:700}
+    .day-status{display:block;margin-top:.25rem;font-size:.72rem}
+    .calendar-help{color:var(--muted)}
+    .location-controls{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.5rem;max-width:850px;margin:1rem 0}
+    .location-results{display:grid;gap:.35rem;max-width:620px;margin:-.5rem 0 1rem}
+    .location-results button{text-align:left;color:var(--text);background:var(--surface);border:1px solid var(--line)}
+    .location-status{min-height:1.5rem;color:var(--muted)}
+    .calendar-legend{display:flex;flex-wrap:wrap;gap:1rem;margin-top:1rem}
+    .legend-item{display:flex;align-items:center;gap:.4rem;color:var(--muted)}
+    .dot{width:12px;height:12px;border-radius:50%;background:var(--line)}
+    .app-footer{min-height:64px;width:calc(100% - 1.5rem);max-width:1680px;margin:0 auto 1rem;padding:1rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;color:var(--muted)}
+    .login-screen{min-height:100vh;display:grid;place-items:center;padding:1rem}
+    .login-panel{width:min(100%,440px);padding:2rem;text-align:center}
+    .login-panel p{color:var(--muted)}
+    .login-panel button{margin-top:1rem}
+    .login-message{min-height:1.5rem;color:var(--red)}
+    #application[hidden],#login-screen[hidden]{display:none}
+    .account-email{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.85rem}
+    .dot.can{background:var(--day-can-strong,var(--green))}.dot.cannot{background:var(--red)}
+    @media(max-width:1050px){.top-cards{grid-template-columns:1fr 1fr}form{grid-template-columns:1fr 1fr}}
+    @media(max-width:850px){.app-shell{grid-template-columns:190px minmax(0,1fr)}.top-cards{grid-template-columns:1fr}.top-cards .panel{min-height:auto}.table-scroll{height:380px}}
+    @media(max-width:620px){
+      .topbar{padding:.8rem;align-items:flex-start}.brand p{font-size:.85rem}.top-actions{gap:.3rem}
+      .icon-button{padding:.5rem}.icon-button .button-label{display:none}
+      .app-shell{display:block;min-height:0}.sidebar{padding:.45rem;border-right:0;border-bottom:1px solid var(--line)}
+      .nav-menu{display:flex;overflow-x:auto}.nav-button{justify-content:center;white-space:nowrap;width:auto;padding:.6rem}
+      .nav-button span{font-size:.85rem}main{width:calc(100% - .75rem);margin:.5rem auto}
+      .panel{padding:1rem;border-radius:13px}.table-scroll{height:340px}#shopping-table{min-width:700px}
+      form{grid-template-columns:1fr}.calendar-panel{padding:.75rem}.calendar-grid{gap:.2rem}
+      .weekday{font-size:.78rem}.day{min-height:58px;padding:.25rem}.day-status{font-size:.62rem}
     }
   </style>
 </head>
 <body>
-  <header>
-    <div><h1>Despensa del hogar</h1><p>Lista de compra e inventario</p></div>
-    <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">🌙 Modo oscuro</button>
-  </header>
-  <main>
-    <div class="top-cards">
-      <section class="panel">
-        <h2>Añadir a la lista</h2>
-        <form id="item-form">
-          <label>Elemento<input name="product" required></label>
-          <label>Cantidad<input name="quantity" type="number" min="1" step="1" required></label>
-          <label>Categoría
-            <select name="category" required>
-              <option value="">Elige una categoría</option>
-              <option>Comida</option><option>Limpieza</option><option>Cuidado Personal</option>
-              <option>Electricidad y Electrónica</option><option>Bricolaje</option>
-              <option>Jardinería</option><option>Mecánica</option><option>Otros</option>
-              <option>Salud y productos farmacéuticos</option>
-            </select>
-          </label>
-          <label>Precio estimado por unidad (€)<input name="estimatedPrice" type="number" min="0" step="0.01" required></label>
-          <button type="submit">Añadir elemento</button>
-        </form>
-        <p id="message" role="status" aria-live="polite"></p>
-      </section>
-      <section class="panel">
-        <h2>Lista de la compra</h2>
-        <div class="table-scroll">
-          <table id="shopping-table">
-            <thead><tr>
-              <th><button type="button" data-sort="product">Elemento ↕</button></th>
-              <th><button type="button" data-sort="quantity">Cantidad ↕</button></th>
-              <th><button type="button" data-sort="category">Categoría ↕</button></th>
-              <th><button type="button" data-sort="estimatedPrice">Precio/unidad ↕</button></th><th>Comprados</th><th>Acción</th>
-            </tr></thead>
-            <tbody id="shopping"></tbody>
-            <tfoot><tr><th colspan="3">Coste total estimado</th><td id="shopping-total">0,00 €</td><td></td></tr></tfoot>
-          </table>
-        </div>
-      </section>
+  <section id="login-screen" class="login-screen">
+    <div class="panel login-panel">
+      <h1 data-i18n="loginTitle">Despensa del hogar</h1>
+      <p data-i18n="loginDescription">Inicia sesión con tu cuenta de Google para abrir tu lista privada.</p>
+      <p data-i18n="googlePasswordNote">Google gestiona tu contraseña; esta aplicación nunca te la pedirá.</p>
+      <p data-i18n="googleSessionNote">Cerrar sesión aquí no cierra tu cuenta de Google en el navegador.</p>
+      <button id="google-login" type="button" data-i18n="googleLogin">Entrar con Google</button>
+      <p id="login-message" class="login-message" role="status" aria-live="polite"></p>
     </div>
-    <section class="panel pantry-panel">
-      <h2>Inventario de la despensa</h2>
-      <div class="table-scroll">
-        <table><thead><tr><th>Elemento</th><th>Cantidad</th><th>Consumir</th></tr></thead>
-          <tbody id="pantry"></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
+  </section>
+  <div id="application" hidden>
+  <header class="topbar">
+    <div class="brand"><h1 data-i18n="appTitle">Despensa del hogar</h1><p data-i18n="appSubtitle">Lista de compra e inventario</p></div>
+    <div class="top-actions">
+      <span id="account-email" class="account-email"></span>
+      <button id="logout-button" class="icon-button" type="button" aria-label="Cerrar sesión">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"></path></svg>
+        <span class="button-label" data-i18n="logout">Cerrar sesión</span>
+      </button>
+      <button id="language-toggle" class="icon-button" type="button" aria-label="Cambiar idioma">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path></svg>
+        <span id="language-label" class="button-label">EN</span>
+      </button>
+      <label class="palette-control"><span data-i18n="paletteLabel">Color</span>
+        <select id="palette-select" aria-label="Color de la aplicación">
+          <option value="blue" data-i18n="colorBlue">Azul</option><option value="purple" data-i18n="colorPurple">Morado</option>
+          <option value="red" data-i18n="colorRed">Rojo</option><option value="orange" data-i18n="colorOrange">Naranja</option>
+          <option value="teal" data-i18n="colorTeal">Turquesa</option>
+        </select>
+      </label>
+      <button id="theme-toggle" class="icon-button" type="button" aria-label="Cambiar tema"></button>
+      <button id="style-toggle" class="icon-button" type="button" aria-label="Cambiar estilo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"></path><path d="M3 9h18M7 6.5h.01M10 6.5h.01"></path></svg>
+        <span id="style-label">Flat</span>
+      </button>
+    </div>
+  </header>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <nav class="nav-menu" aria-label="Secciones">
+        <button class="nav-button active" type="button" data-view="shopping-view">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L22 9H6"></path><circle cx="10" cy="21" r="1"></circle><circle cx="18" cy="21" r="1"></circle></svg><span data-i18n="navShopping">Compra</span>
+        </button>
+        <button class="nav-button" type="button" data-view="pantry-view">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v14H4zM3 3h18v4H3zM9 11v6M15 11v6"></path></svg><span data-i18n="navPantry">Despensa</span>
+        </button>
+        <button class="nav-button" type="button" data-view="calendar-view">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"></path></svg><span data-i18n="navCalendar">Calendario</span>
+        </button>
+      </nav>
+    </aside>
+    <div class="app-content">
+      <main>
+        <section id="shopping-view" class="view">
+          <div class="top-cards">
+            <section class="panel">
+              <h2 data-i18n="addTitle">Añadir a la lista</h2>
+              <form id="item-form">
+                <label><span data-i18n="productLabel">Elemento</span><input name="product" required></label>
+                <label><span data-i18n="quantityLabel">Cantidad</span><input name="quantity" type="number" min="1" step="1" required></label>
+                <label><span data-i18n="categoryLabel">Categoría</span>
+                  <select name="category" required>
+                    <option value="" data-i18n="chooseCategory">Elige una categoría</option>
+                    <option data-category="Comida">Comida</option><option data-category="Limpieza">Limpieza</option><option data-category="Cuidado Personal">Cuidado Personal</option>
+                    <option data-category="Electricidad y Electrónica">Electricidad y Electrónica</option><option data-category="Bricolaje">Bricolaje</option>
+                    <option data-category="Jardinería">Jardinería</option><option data-category="Mecánica">Mecánica</option><option data-category="Otros">Otros</option>
+                    <option data-category="Salud y productos farmacéuticos">Salud y productos farmacéuticos</option>
+                  </select>
+                </label>
+                <button type="submit" data-i18n="addButton">Añadir elemento</button>
+              </form>
+              <p id="message" role="status" aria-live="polite"></p>
+            </section>
+            <section class="panel">
+              <h2 data-i18n="shoppingTitle">Lista de la compra</h2>
+              <div class="table-scroll"><table id="shopping-table">
+                <thead><tr>
+                  <th><button type="button" data-sort="product"></button></th>
+                  <th><button type="button" data-sort="quantity"></button></th>
+                  <th><button type="button" data-sort="category"></button></th>
+                  <th data-i18n="purchasedHeader">Comprados</th><th data-i18n="actionHeader">Acción</th>
+                </tr></thead>
+                <tbody id="shopping"></tbody>
+              </table></div>
+            </section>
+          </div>
+        </section>
+        <section id="pantry-view" class="view" hidden>
+          <section class="panel pantry-panel">
+            <h2 data-i18n="pantryTitle">Inventario de la despensa</h2>
+            <label class="filter-label"><span data-i18n="filterCategory">Filtrar por categoría</span>
+              <select id="pantry-filter"><option value="all"></option></select>
+            </label>
+            <div class="table-scroll"><table>
+              <thead><tr><th data-i18n="productLabel">Elemento</th><th data-i18n="quantityLabel">Cantidad</th><th data-i18n="consumeHeader">Consumir</th></tr></thead>
+              <tbody id="pantry"></tbody>
+            </table></div>
+          </section>
+        </section>
+        <section id="calendar-view" class="view" hidden>
+          <section class="panel calendar-panel">
+            <div class="calendar-head">
+              <button id="previous-month" class="icon-button" type="button" aria-label="Mes anterior"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg></button>
+              <h2 id="calendar-month"></h2>
+              <button id="next-month" class="icon-button" type="button" aria-label="Mes siguiente"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg></button>
+            </div>
+            <p class="calendar-help" data-i18n="calendarHelp">Pulsa un día para cambiar su estado.</p>
+            <label data-i18n="locationLabel" for="location-input">Tu municipio</label>
+            <div class="location-controls">
+              <input id="location-input" type="search" autocomplete="off" data-i18n-placeholder="locationPlaceholder" placeholder="Escribe un municipio, por ejemplo Madrid">
+              <button id="location-search" type="button" data-i18n="locationSearch">Buscar</button><button id="clear-location" type="button" data-i18n="locationClear">Quitar ubicación</button>
+            </div>
+            <div id="location-results" class="location-results" role="listbox"></div>
+            <p id="location-status" class="location-status" role="status" aria-live="polite"></p>
+            <div id="calendar-grid" class="calendar-grid"></div>
+            <div class="calendar-legend">
+              <span class="legend-item"><i class="dot can"></i><span data-i18n="canShop">Puedo ir a comprar</span></span>
+              <span class="legend-item"><i class="dot cannot"></i><span data-i18n="cannotShop">No puedo ir</span></span>
+            </div>
+          </section>
+        </section>
+      </main>
+      <footer class="app-footer">
+        <p>Shopping List and Pantry with Google Apps Script - Despensa y Lista de Compra</p>
+        <p>Álvaro Maldonado Medina 2º SMR, Aplicaciones Web 2026</p>
+      </footer>
+    </div>
+  </div>
+  </div>
   <script>
+    const translations = {
+      es: {
+        appTitle:'Despensa del hogar',appSubtitle:'Lista de compra e inventario',navShopping:'Compra',navPantry:'Despensa',navCalendar:'Calendario',
+        loginTitle:'Despensa del hogar',loginDescription:'Inicia sesión con tu cuenta de Google para abrir tu lista privada.',
+        googlePasswordNote:'Google gestiona tu contraseña; esta aplicación nunca te la pedirá.',googleSessionNote:'Cerrar sesión aquí no cierra tu cuenta de Google; al volver, Google puede reconocerla automáticamente.',googleLogin:'Entrar con Google',logout:'Cerrar sesión',
+        addTitle:'Añadir a la lista',productLabel:'Elemento',quantityLabel:'Cantidad',categoryLabel:'Categoría',chooseCategory:'Elige una categoría',
+        addButton:'Añadir elemento',shoppingTitle:'Lista de la compra',purchasedHeader:'Comprados',
+        actionHeader:'Acción',pantryTitle:'Inventario de la despensa',consumeHeader:'Consumir',
+        calendarHelp:'Pulsa un día para marcarlo como apto, no apto o dejarlo sin planificar.',canShop:'Puedo ir a comprar',
+        cannotShop:'No puedo ir',planned:'Puedo ir',unavailable:'No puedo ir',unplanned:'Sin planificar',filterCategory:'Filtrar por categoría',allCategories:'Todas las categorías',noCategoryItems:'No hay productos en esta categoría.',holidayNote:'Festivo nacional; no se recomienda ir a comprar.',emptyShopping:'La lista está vacía.',
+        emptyPantry:'La despensa está vacía.',delete:'Eliminar',save:'Guardar',needBuy:'Es necesario volver a comprar',added:'Elemento añadido a la lista.',
+        deleted:'Elemento eliminado de la lista.',decreased:'Se ha restado una unidad de la despensa.',bought:'Compra guardada y despensa actualizada.',
+        noChange:'No se han cambiado cantidades.',fillFields:'Completa todos los campos.',loadError:'No se pudieron cargar los productos.',
+        sortProduct:'Elemento',sortQuantity:'Cantidad',sortCategory:'Categoría',themeLight:'Modo claro',themeDark:'Modo oscuro',
+        calendarTitle:'Calendario de compras',paletteLabel:'Color',colorBlue:'Azul',colorPurple:'Morado',colorRed:'Rojo',colorOrange:'Naranja',colorTeal:'Turquesa',locationLabel:'Tu municipio',locationSearch:'Buscar',locationClear:'Quitar ubicación',locationPlaceholder:'Escribe un municipio, por ejemplo Madrid',locationPrompt:'Elige un municipio para ver festivos de la zona. Se mantienen los festivos nacionales si no seleccionas uno.',locationSearching:'Buscando municipios…',locationNoResults:'No se encontraron municipios.',locationActive:'Festivos para',holidaySource:'Datos de festivos: festivos.io. La cobertura local puede variar; puedes corregir cualquier fecha manualmente.',holidayLoading:'Cargando festivos…',holidayNewYear:'Año Nuevo',holidayEpiphany:'Día de Reyes',holidayLabour:'Día del Trabajo',holidayAssumption:'Asunción',holidayNational:'Fiesta Nacional de España',holidayAllSaints:'Todos los Santos',holidayConstitution:'Día de la Constitución',holidayImmaculate:'Inmaculada Concepción',holidayChristmas:'Navidad',holidayGoodFriday:'Viernes Santo',
+      },
+      en: {
+        appTitle:'Home pantry',appSubtitle:'Shopping list and inventory',navShopping:'Shopping',navPantry:'Pantry',navCalendar:'Calendar',
+        loginTitle:'Home pantry',loginDescription:'Sign in with your Google account to open your private list.',
+        googlePasswordNote:'Google manages your password; this app will never ask for it.',googleSessionNote:'Signing out here does not sign you out of Google; it may recognize your account next time.',googleLogin:'Sign in with Google',logout:'Sign out',
+        addTitle:'Add to shopping list',productLabel:'Item',quantityLabel:'Quantity',categoryLabel:'Category',chooseCategory:'Choose a category',
+        addButton:'Add item',shoppingTitle:'Shopping list',purchasedHeader:'Purchased',
+        actionHeader:'Action',pantryTitle:'Pantry inventory',consumeHeader:'Use',
+        calendarHelp:'Click a day to mark it suitable, unsuitable, or unplanned.',canShop:'I can go shopping',
+        cannotShop:'I cannot go',planned:'Available',unavailable:'Unavailable',unplanned:'Unplanned',filterCategory:'Filter by category',allCategories:'All categories',noCategoryItems:'No items in this category.',holidayNote:'National holiday; shopping is not recommended.',emptyShopping:'The list is empty.',
+        emptyPantry:'The pantry is empty.',delete:'Delete',save:'Save',needBuy:'You need to buy this again',added:'Item added to the list.',
+        deleted:'Item removed from the list.',decreased:'One unit was removed from the pantry.',bought:'Purchase saved and pantry updated.',
+        noChange:'No quantities were changed.',fillFields:'Complete all fields.',loadError:'Could not load items.',
+        sortProduct:'Item',sortQuantity:'Quantity',sortCategory:'Category',themeLight:'Light mode',themeDark:'Dark mode',
+        calendarTitle:'Shopping calendar',paletteLabel:'Color',colorBlue:'Blue',colorPurple:'Purple',colorRed:'Red',colorOrange:'Orange',colorTeal:'Teal',locationLabel:'Your municipality',locationSearch:'Search',locationClear:'Clear location',locationPlaceholder:'Type a municipality, e.g. Madrid',locationPrompt:'Choose a municipality to see local holidays. National holidays remain active if none is selected.',locationSearching:'Searching municipalities…',locationNoResults:'No municipalities found.',locationActive:'Holidays for',holidaySource:'Holiday data: festivos.io. Local coverage can vary; you can manually change any date.',holidayLoading:'Loading holidays…',holidayNewYear:"New Year's Day",holidayEpiphany:'Epiphany',holidayLabour:'Labour Day',holidayAssumption:'Assumption Day',holidayNational:'National Day of Spain',holidayAllSaints:"All Saints' Day",holidayConstitution:'Constitution Day',holidayImmaculate:'Immaculate Conception',holidayChristmas:'Christmas Day',holidayGoodFriday:'Good Friday',
+      }
+    };
+    const categoriesEnglish = {
+      'Comida':'Food','Limpieza':'Cleaning','Cuidado Personal':'Personal care',
+      'Electricidad y Electrónica':'Electrical and electronics','Bricolaje':'DIY',
+      'Jardinería':'Gardening','Mecánica':'Automotive','Otros':'Other',
+      'Salud y productos farmacéuticos':'Health and pharmacy'
+    };
+    let language = localStorage.getItem('pantry-language') || 'es';
+    let styleMode = localStorage.getItem('pantry-style') || 'flat';
+    let selectedPalette = localStorage.getItem('pantry-palette') || 'blue';
+    let userStoragePrefix = '';
+    function userStorageKey(key){return userStoragePrefix+key;}
+    let selectedMunicipality = null;
+    let municipalityIndex = null, municipalityIndexLoading = false;
+    const municipalityHolidays = {}, holidayRequests = {};
+    let allItems = [], sortKey = 'product', sortDirection = 1, appSessionToken = null;
     const message = document.getElementById('message');
-    const themeButton = document.getElementById('theme-toggle');
-    const savedTheme = localStorage.getItem('pantry-theme') || 'light';
-    document.documentElement.dataset.theme = savedTheme;
-    updateThemeButton();
+    const t = key => translations[language][key] || key;
+    const themeIcon = dark => dark
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"></path></svg>';
 
-    themeButton.addEventListener('click', () => {
-      const dark = document.documentElement.dataset.theme !== 'dark';
-      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      localStorage.setItem('pantry-theme', dark ? 'dark' : 'light');
+    function applyLanguage() {
+      document.documentElement.lang = language;
+      document.title = t('appTitle');
+      updateStyleButton();
+      renderPantryFilter();
+      document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+      renderLocationStatus();
+      document.querySelectorAll('[data-category]').forEach(el => {
+        el.value = el.dataset.category;
+        el.textContent = language === 'en' ? (categoriesEnglish[el.dataset.category] || el.dataset.category) : el.dataset.category;
+      });
+      document.getElementById('language-label').textContent = language === 'es' ? 'EN' : 'ES';
+      document.getElementById('language-toggle').setAttribute('aria-label', language === 'es' ? 'Cambiar a inglés' : 'Switch to Spanish');
+      document.querySelector('.nav-menu').setAttribute('aria-label', language === 'es' ? 'Secciones' : 'Sections');
+      document.querySelectorAll('[data-sort]').forEach(updateSortLabel);
+      document.getElementById('previous-month').setAttribute('aria-label', language === 'es' ? 'Mes anterior' : 'Previous month');
+      document.getElementById('next-month').setAttribute('aria-label', language === 'es' ? 'Mes siguiente' : 'Next month');
+      document.getElementById('logout-button').setAttribute('aria-label',t('logout'));
       updateThemeButton();
-    });
-
-    function updateThemeButton() {
-      const dark = document.documentElement.dataset.theme === 'dark';
-      themeButton.textContent = dark ? '☀️ Modo claro' : '🌙 Modo oscuro';
-      themeButton.setAttribute('aria-pressed', String(dark));
+      renderItems();
+      renderCalendar();
     }
-    let allItems = [];
-    let sortKey = 'product';
-    let sortDirection = 1;
 
+    const palettes = {
+      blue:{flat:['#2563a6','#184b83','#1f5f9e'],dark:['#5da9f6','#82c0ff','#102f4c'],aero:['#2675b9','#185d98','#15588f']},
+      purple:{flat:['#7650a8','#593a83','#4d326f'],dark:['#b99be8','#d0baff','#392653'],aero:['#825db2','#66428f','#503579']},
+      red:{flat:['#c04848','#963232','#842c35'],dark:['#ff8585','#ffaaaa','#54252d'],aero:['#c75159','#a23642','#842d39']},
+      orange:{flat:['#b85c16','#8c4310','#8c4916'],dark:['#ffad62','#ffc58d','#553015'],aero:['#c8752f','#a4551d','#874216']},
+      teal:{flat:['#178078','#11645e','#145c5d'],dark:['#52c9bd','#83e0d6','#123e40'],aero:['#258d87','#176c68','#155c5b']}
+    };
+    function updatePalette() {
+      if(!palettes[selectedPalette])selectedPalette='blue';
+      const root=document.documentElement,palette=palettes[selectedPalette];
+      const variant=styleMode==='aero'?'aero':(root.dataset.theme==='dark'?'dark':'flat');
+      const [accent,hover,header]=palette[variant];
+      root.style.setProperty('--green',accent);root.style.setProperty('--green-hover',hover);
+      root.style.setProperty('--header',header);
+      const dark=variant==='dark',surface=dark?'#1c2835':'#ffffff',line=dark?'#2d4155':'#e1e9e2';
+      root.style.setProperty('--head','color-mix(in srgb, '+accent+' '+(dark?'22':'9')+'%, '+surface+')');
+      root.style.setProperty('--line','color-mix(in srgb, '+accent+' '+(dark?'25':'14')+'%, '+line+')');
+      root.style.setProperty('--border','color-mix(in srgb, '+accent+' '+(dark?'42':'35')+'%, '+(dark?'#40566d':'#b8c9bd')+')');
+      root.style.setProperty('--today','color-mix(in srgb, '+accent+' '+(dark?'28':'20')+'%, '+surface+')');
+      const availableGreen='#2f8f58';
+      root.style.setProperty('--day-can','color-mix(in srgb, '+availableGreen+' '+(dark?'30':'16')+'%, '+surface+')');
+      root.style.setProperty('--day-can-text',dark?'#b9ebcd':'#245a3a');
+      root.style.setProperty('--day-can-border','color-mix(in srgb, '+availableGreen+' 52%, '+line+')');
+      root.style.setProperty('--day-can-strong',availableGreen);
+      root.style.setProperty('--day-stop','color-mix(in srgb, var(--red) '+(dark?'24':'12')+'%, '+surface+')');
+      root.style.setProperty('--red-border','color-mix(in srgb, var(--red) 42%, '+line+')');
+      root.style.setProperty('--glass-soft','color-mix(in srgb, '+accent+' 10%, #ffffffd8)');
+      root.style.setProperty('--glass-hover','color-mix(in srgb, '+accent+' 20%, #ffffff)');
+      root.style.setProperty('--glass-border','color-mix(in srgb, '+accent+' 35%, #ffffff)');
+      root.style.setProperty('--top-control-bg','color-mix(in srgb, '+accent+' 18%, #ffffff20)');
+      root.style.setProperty('--top-control-border','color-mix(in srgb, '+accent+' 35%, #ffffff75)');
+      root.style.setProperty('--muted',dark?'#aab8ae':'color-mix(in srgb, '+accent+' 20%, #617168)');
+      if(styleMode==='aero'){
+        root.style.setProperty('--surface','color-mix(in srgb, '+accent+' 5%, #ffffffa8)');
+        root.style.setProperty('--field','color-mix(in srgb, '+accent+' 3%, #ffffffb8)');
+      }else{
+        root.style.removeProperty('--surface');root.style.removeProperty('--field');
+      }
+      const backgrounds={blue:{flat:'#f3f7fb',dark:'#111923',aero:['#c7e4f8','#82b9df','#d7efff']},purple:{flat:'#f6f2fa',dark:'#171320',aero:['#dfd1f1','#b89bd8','#eee4fa']},red:{flat:'#fbf2f2',dark:'#1d1416',aero:['#f5cdd1','#d9949b','#fbe5e7']},orange:{flat:'#fbf5ef',dark:'#1c1712',aero:['#f4d5b5','#dfaa78','#fff0df']},teal:{flat:'#eff8f7',dark:'#101b1a',aero:['#c6e7e2','#8ec9c0','#e0f5f1']}};
+      const page=backgrounds[selectedPalette];root.style.setProperty('--bg',page[variant]);
+      root.style.setProperty('--aero-bg1',page.aero[0]);root.style.setProperty('--aero-bg2',page.aero[1]);root.style.setProperty('--aero-bg3',page.aero[2]);
+      document.getElementById('palette-select').value=selectedPalette;
+    }
+    function updateThemeButton() {
+      const button=document.getElementById('theme-toggle'),isAero=styleMode==='aero';
+      if(isAero){document.documentElement.dataset.theme='light';localStorage.setItem('pantry-theme','light');}
+      const dark=document.documentElement.dataset.theme==='dark';
+      button.innerHTML=themeIcon(dark);button.disabled=isAero;
+      button.title=t(isAero?'themeLight':(dark?'themeLight':'themeDark'));button.setAttribute('aria-label',button.title);
+      updatePalette();
+    }
+    function updateStyleButton() {
+      const isAero=styleMode==='aero';document.documentElement.dataset.style=styleMode;
+      if(isAero){document.documentElement.dataset.theme='light';localStorage.setItem('pantry-theme','light');}
+      document.getElementById('style-label').textContent=isAero?'Aero Glass':'Flat';
+      document.getElementById('style-toggle').setAttribute('aria-label',isAero?'Switch to Flat style':'Switch to Aero Glass style');
+      document.getElementById('style-toggle').title=isAero?'Aero Glass':'Flat';
+      document.getElementById('theme-toggle').disabled=isAero;
+      updateThemeButton();
+    }
+    function updateSortLabel(button) {
+      const key = button.dataset.sort;
+      const labels = {product:'sortProduct',quantity:'sortQuantity',category:'sortCategory'};
+      const arrow = key === sortKey ? (sortDirection === 1 ? ' ↑' : ' ↓') : ' ↕';
+      button.textContent = t(labels[key]) + arrow;
+    }
+    function translateCategory(value) {
+      return language === 'en' ? (categoriesEnglish[value] || value) : value;
+    }
     function showMessage(text, error) {
       message.textContent = text;
       message.className = error ? 'error' : 'success';
     }
-
     function loadItems() {
-      google.script.run.withSuccessHandler(items => {
-        allItems = items;
-        renderItems();
-      }).withFailureHandler(error => showMessage(error.message, true)).getItems();
+      google.script.run.withSuccessHandler(items => { allItems = items; renderItems(); })
+        .withFailureHandler(error => showMessage(error.message || t('loadError'), true)).getItems(appSessionToken);
     }
-
     function renderItems() {
       const shoppingBody = document.getElementById('shopping');
       const pantryBody = document.getElementById('pantry');
-      shoppingBody.replaceChildren();
-      pantryBody.replaceChildren();
-
+      shoppingBody.replaceChildren(); pantryBody.replaceChildren();
       const shopping = allItems.filter(item => item.status.toLowerCase() === 'shopping');
-      shopping.sort((a, b) => {
-        let result;
-        if (sortKey === 'quantity' || sortKey === 'estimatedPrice') {
-          result = Number(a[sortKey]) - Number(b[sortKey]);
-        } else result = a[sortKey].localeCompare(b[sortKey], 'es', { sensitivity: 'base' });
+      shopping.sort((a,b) => {
+        const result = sortKey === 'quantity'
+          ? Number(a[sortKey]) - Number(b[sortKey])
+          : a[sortKey].localeCompare(b[sortKey], language, {sensitivity:'base'});
         return result * sortDirection;
       });
-
       shopping.forEach(item => {
         const row = document.createElement('tr');
-        addCell(row, item.product);
-        addCell(row, item.quantity);
-        addCell(row, item.category);
-        addCell(row, item.estimatedPrice + ' €');
-
-        const controlCell = document.createElement('td');
-        const control = document.createElement('div');
-        control.className = 'buy-control';
-        const selector = document.createElement('select');
-        selector.setAttribute('aria-label', 'Elementos comprados de ' + item.product);
-        const total = Math.max(0, Math.floor(Number(item.quantity)) || 0);
-        for (let count = 0; count <= total; count++) {
-          const option = document.createElement('option');
-          option.value = count;
-          option.textContent = count;
-          selector.append(option);
-        }
-        const save = document.createElement('button');
-        save.type = 'button';
-        save.textContent = 'Guardar';
-        save.addEventListener('click', () => savePurchase(item.rowNumber, selector.value));
-        control.append(selector, save);
-        controlCell.append(control);
-        row.append(controlCell);
-        const deleteCell = document.createElement('td');
-        const deleteButton = document.createElement('button');
-        deleteButton.type = 'button';
-        deleteButton.className = 'delete-button';
-        deleteButton.textContent = 'Eliminar';
-        deleteButton.addEventListener('click', () => deleteShoppingItem(item.rowNumber));
-        deleteCell.append(deleteButton);
-        row.append(deleteCell);
-        shoppingBody.append(row);
+        addCell(row,item.product); addCell(row,item.quantity); addCell(row,translateCategory(item.category));
+        const controlCell=document.createElement('td'),control=document.createElement('div'),selector=document.createElement('select');
+        control.className='buy-control'; selector.setAttribute('aria-label',(language==='es'?'Unidades compradas de ':'Units purchased of ')+item.product);
+        const total=Math.max(0,Math.floor(Number(item.quantity))||0);
+        for(let count=0;count<=total;count++){const option=document.createElement('option');option.value=count;option.textContent=count;selector.append(option);}
+        const save=document.createElement('button');save.type='button';save.textContent=t('save');
+        save.addEventListener('click',()=>savePurchase(item.rowNumber,selector.value));control.append(selector,save);controlCell.append(control);row.append(controlCell);
+        const deleteCell=document.createElement('td'),deleteButton=document.createElement('button');deleteButton.type='button';deleteButton.className='delete-button';deleteButton.textContent=t('delete');
+        deleteButton.addEventListener('click',()=>deleteShoppingItem(item.rowNumber));deleteCell.append(deleteButton);row.append(deleteCell);shoppingBody.append(row);
       });
-
-      const estimatedTotal = shopping.reduce((sum, item) =>
-        sum + (Number(item.quantity) || 0) * (Number(item.estimatedPrice) || 0), 0);
-      document.getElementById('shopping-total').textContent =
-        estimatedTotal.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
-
-      const pantryItems = allItems.filter(item => item.status.toLowerCase() === 'pantry');
-      pantryItems.forEach(item => {
-        const row = document.createElement('tr');
-        addCell(row, item.product);
-        const quantity = document.createElement('td');
-        const currentQuantity = Number(item.quantity);
-        quantity.textContent = item.quantity;
-        if (currentQuantity === 0) {
-          quantity.textContent = '0 — Es necesario volver a comprar';
-          quantity.className = 'needed';
-        }
-        row.append(quantity);
-
-        const actionCell = document.createElement('td');
-        actionCell.className = 'pantry-action';
-        const decrease = document.createElement('button');
-        decrease.type = 'button';
-        decrease.textContent = '−1';
-        decrease.setAttribute('aria-label', 'Restar una unidad a ' + item.product);
-        decrease.disabled = currentQuantity <= 0;
-        decrease.addEventListener('click', () => decreasePantryItem(item.rowNumber));
-        actionCell.append(decrease);
-        row.append(actionCell);
-        pantryBody.append(row);
+      const pantryItems=allItems.filter(item=>item.status.toLowerCase()==='pantry');
+      renderPantryFilter(pantryItems);
+      const filterValue=document.getElementById('pantry-filter').value;
+      const visiblePantry=pantryItems.filter(item=>filterValue==='all'||item.category===filterValue);
+      visiblePantry.forEach(item=>{
+        const row=document.createElement('tr'); addCell(row,item.product);
+        const qty=document.createElement('td'),value=Number(item.quantity);qty.textContent=item.quantity;
+        if(value===0){qty.textContent='0 — '+t('needBuy');qty.className='needed';} row.append(qty);
+        const action=document.createElement('td'),decrease=document.createElement('button');action.className='pantry-action';
+        decrease.type='button';decrease.className='consume-button';decrease.textContent='−1';decrease.disabled=value<=0;
+        decrease.setAttribute('aria-label',(language==='es'?'Restar una unidad a ':'Remove one unit from ')+item.product);
+        decrease.addEventListener('click',()=>decreasePantryItem(item.rowNumber));action.append(decrease);row.append(action);pantryBody.append(row);
       });
-      if (!shopping.length) addEmptyRow(shoppingBody, 6, 'La lista está vacía.');
-      if (!pantryItems.length) addEmptyRow(pantryBody, 3, 'La despensa está vacía.');
-      updateSortLabels();
+      if(!shopping.length)addEmptyRow(shoppingBody,5,t('emptyShopping'));
+      if(!pantryItems.length)addEmptyRow(pantryBody,3,t('emptyPantry'));else if(!visiblePantry.length)addEmptyRow(pantryBody,3,t('noCategoryItems'));
+      document.querySelectorAll('[data-sort]').forEach(updateSortLabel);
+    }
+    function renderPantryFilter(items) {
+      const select = document.getElementById('pantry-filter');
+      if (!select) return;
+      const previous = select.value || 'all';
+      select.replaceChildren();
+      const all = document.createElement('option');
+      all.value = 'all'; all.textContent = t('allCategories'); select.append(all);
+      const categories = [...new Set((items || allItems.filter(item=>item.status.toLowerCase()==='pantry')).map(item=>item.category))].filter(Boolean).sort();
+      categories.forEach(category => {
+        const option = document.createElement('option');
+        option.value = category; option.textContent = translateCategory(category); select.append(option);
+      });
+      select.value = categories.includes(previous) ? previous : 'all';
+    }    function addCell(row,text){const cell=document.createElement('td');cell.textContent=text;row.append(cell);}
+    function addEmptyRow(body,columns,text){const row=document.createElement('tr'),cell=document.createElement('td');cell.colSpan=columns;cell.className='empty';cell.textContent=text;row.append(cell);body.append(row);}
+    function deleteShoppingItem(rowNumber){
+      google.script.run.withSuccessHandler(items=>{allItems=items;renderItems();showMessage(t('deleted'),false);})
+        .withFailureHandler(error=>showMessage(error.message,true)).deleteItem(rowNumber,appSessionToken);
+    }
+    function decreasePantryItem(rowNumber){
+      google.script.run.withSuccessHandler(items=>{allItems=items;renderItems();showMessage(t('decreased'),false);})
+        .withFailureHandler(error=>showMessage(error.message,true)).decreasePantryQuantity(rowNumber,appSessionToken);
+    }
+    function savePurchase(rowNumber,purchased){
+      google.script.run.withSuccessHandler(items=>{allItems=items;renderItems();showMessage(Number(purchased)?t('bought'):t('noChange'),false);})
+        .withFailureHandler(error=>showMessage(error.message,true)).savePurchase(rowNumber,Number(purchased),appSessionToken);
     }
 
-    function addCell(row, text) {
-      const cell = document.createElement('td');
-      cell.textContent = text;
-      row.append(cell);
+    let calendarDate=new Date(); calendarDate.setDate(1);
+    let calendarMarks={};
+    function dateKey(year,month,day){return [year,String(month+1).padStart(2,'0'),String(day).padStart(2,'0')].join('-');}
+    function easterSunday(year) {
+      const a=year%19,b=Math.floor(year/100),c=year%100,d=Math.floor(b/4),e=b%4;
+      const f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30;
+      const i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);
+      const month=Math.floor((h+l-7*m+114)/31),day=((h+l-7*m+114)%31)+1;
+      return new Date(year,month-1,day);
+    }
+    function holidayFor(year,month,day) {
+      const key=dateKey(year,month,day);
+      const fixed={
+        '01-01':'holidayNewYear','01-06':'holidayEpiphany','05-01':'holidayLabour',
+        '08-15':'holidayAssumption','10-12':'holidayNational','11-01':'holidayAllSaints',
+        '12-06':'holidayConstitution','12-08':'holidayImmaculate','12-25':'holidayChristmas'
+      };
+      const monthDay=key.slice(5);
+      if(fixed[monthDay])return fixed[monthDay];
+      const easter=easterSunday(year),goodFriday=new Date(year,easter.getMonth(),easter.getDate()-2);
+      return goodFriday.getFullYear()===year&&goodFriday.getMonth()===month&&goodFriday.getDate()===day?'holidayGoodFriday':'';
     }
 
-    function addEmptyRow(body, columns, text) {
-      const row = document.createElement('tr');
-      const cell = document.createElement('td');
-      cell.colSpan = columns;
-      cell.className = 'empty';
-      cell.textContent = text;
-      row.append(cell);
-      body.append(row);
+    function normalizeSearch(value) {
+      return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
     }
-
-    function updateSortLabels() {
-      document.querySelectorAll('[data-sort]').forEach(button => {
-        const key = button.dataset.sort;
-        const labels = { product: 'Elemento', quantity: 'Cantidad', category: 'Categoría', estimatedPrice: 'Precio/unidad' };
-        const arrow = key === sortKey ? (sortDirection === 1 ? ' ↑' : ' ↓') : ' ↕';
-        button.textContent = labels[key] + arrow;
+    function renderLocationStatus() {
+      const status=document.getElementById('location-status'),input=document.getElementById('location-input');
+      const clear=document.getElementById('clear-location');
+      if(selectedMunicipality) {
+        input.value=selectedMunicipality.name;
+        status.textContent=t('locationActive')+' '+selectedMunicipality.name+(selectedMunicipality.province?', '+selectedMunicipality.province:'')+'. '+t('holidaySource');
+        clear.hidden=false;
+      } else {
+        status.textContent=t('locationPrompt');clear.hidden=true;
+      }
+    }
+    function showMunicipalityResults(query) {
+      const results=document.getElementById('location-results');results.replaceChildren();
+      const needle=normalizeSearch(query);
+      if(needle.length<2)return;
+      const matches=(municipalityIndex||[]).filter(town=>
+        normalizeSearch(town.name)===needle
+      );
+      if(!matches.length){document.getElementById('location-status').textContent=t('locationNoResults');return;}
+      matches.forEach(town=>{
+        const option=document.createElement('button');option.type='button';option.setAttribute('role','option');
+        option.textContent=town.name+(town.province?' — '+town.province:'');
+        option.addEventListener('click',()=>selectMunicipality(town));results.append(option);
       });
     }
+    function searchMunicipalities() {
+      const query=document.getElementById('location-input').value.trim();
+      if(query.length<2){document.getElementById('location-status').textContent=t('locationNoResults');return;}
+      if(municipalityIndex){showMunicipalityResults(query);return;}
+      if(municipalityIndexLoading)return;
+      municipalityIndexLoading=true;document.getElementById('location-status').textContent=t('locationSearching');
+      google.script.run.withSuccessHandler(index=>{
+        municipalityIndexLoading=false;municipalityIndex=index;showMunicipalityResults(query);
+      }).withFailureHandler(error=>{
+        municipalityIndexLoading=false;document.getElementById('location-status').textContent=error.message||t('locationNoResults');
+      }).getMunicipalityIndex();
+    }
+    function selectMunicipality(town) {
+      selectedMunicipality=town;localStorage.setItem(userStorageKey('pantry-location'),JSON.stringify(town));
+      document.getElementById('location-results').replaceChildren();
+      Object.keys(municipalityHolidays).forEach(key=>delete municipalityHolidays[key]);
+      Object.keys(holidayRequests).forEach(key=>delete holidayRequests[key]);
+      renderLocationStatus();renderCalendar();
+    }
+    function loadMunicipalityHolidays(year) {
+      if(!selectedMunicipality||municipalityHolidays[year]||holidayRequests[year])return;
+      holidayRequests[year]=true;
+      google.script.run.withSuccessHandler(holidays=>{
+        municipalityHolidays[year]=holidays||[];
+        renderCalendar();
+      }).withFailureHandler(error=>{
+        document.getElementById('location-status').textContent=t('locationActive')+' '+selectedMunicipality.name+'. '+(error.message||t('holidaySource'));
+      }).getMunicipalityHolidays(selectedMunicipality.ine,year);
+    }
+    function calendarRule(year,month,day) {
+      const date=dateKey(year,month,day);
+      const downloaded=(municipalityHolidays[year]||[]).find(holiday=>holiday.date===date);
+      if(downloaded)return {kind:'holiday',label:downloaded.name,detail:downloaded.level||t('holidayNote')};
+      const national=holidayFor(year,month,day);
+      if(national)return {kind:'holiday',label:t(national),detail:t('holidayNote')};
+      return {kind:'normal',label:t('unplanned'),detail:''};
+    }    function renderCalendar(){
+      const grid=document.getElementById('calendar-grid'); if(!grid)return; grid.replaceChildren();
+      const weekdays=language==='es'?['Lun','Mar','Mié','Jue','Vie','Sáb','Dom']:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+      weekdays.forEach(name=>{const el=document.createElement('div');el.className='weekday';el.textContent=name;grid.append(el);});
+      const year=calendarDate.getFullYear(),month=calendarDate.getMonth();
+      loadMunicipalityHolidays(year);
+      document.getElementById('calendar-month').textContent=new Intl.DateTimeFormat(language==='es'?'es-ES':'en-GB',{month:'long'}).format(calendarDate)+' '+calendarDate.getFullYear();
+      const offset=(new Date(year,month,1).getDay()+6)%7,days=new Date(year,month+1,0).getDate();
+      for(let i=0;i<offset;i++){const blank=document.createElement('div');blank.className='day empty';grid.append(blank);}
+      const today=new Date();
+      for(let day=1;day<=days;day++){
+        const key=dateKey(year,month,day),button=document.createElement('button'),mark=calendarMarks[key];
+        const rule=calendarRule(year,month,day),isMarked=mark===true||mark===false;
+        button.type='button';
+        button.className='day'+(year===today.getFullYear()&&month===today.getMonth()&&day===today.getDate()?' today':'');
+        if(isMarked)button.classList.add(mark?'can':'cannot');
+        else if(rule.kind==='holiday')button.classList.add('holiday');
 
-    document.querySelectorAll('[data-sort]').forEach(button => {
-      button.addEventListener('click', () => {
-        const key = button.dataset.sort;
-        if (key === sortKey) sortDirection *= -1;
-        else {
-          sortKey = key;
-          sortDirection = (key === 'quantity' || key === 'estimatedPrice') ? -1 : 1;
-        }
-        renderItems();
-      });
+        const status=isMarked?t(mark?'planned':'unavailable'):rule.label;
+        button.innerHTML='<span class="day-number">'+day+'</span><span class="day-status">'+status+'</span>';
+        button.setAttribute('aria-label',key+': '+status+(rule.detail?' — '+rule.detail:''));
+        button.title=rule.detail+(isMarked?' '+t(mark?'planned':'unavailable'):'');
+        button.addEventListener('click',()=>{
+          const current=calendarMarks[key];
+          if(current===undefined)calendarMarks[key]=true;else if(current===true)calendarMarks[key]=false;else delete calendarMarks[key];
+          localStorage.setItem(userStorageKey('shopping-calendar'),JSON.stringify(calendarMarks));renderCalendar();
+        });
+        grid.append(button);
+      }
+    }
+
+    document.querySelectorAll('.nav-button').forEach(button=>button.addEventListener('click',()=>{
+      document.querySelectorAll('.nav-button').forEach(nav=>nav.classList.toggle('active',nav===button));
+      document.querySelectorAll('.view').forEach(view=>{view.hidden=view.id!==button.dataset.view;});
+    }));
+    document.getElementById('pantry-filter').addEventListener('change',renderItems);
+    document.getElementById('palette-select').addEventListener('change',event=>{
+      selectedPalette=event.target.value;localStorage.setItem('pantry-palette',selectedPalette);updatePalette();
     });
-
-    function deleteShoppingItem(rowNumber) {
-      google.script.run.withSuccessHandler(items => {
-        allItems = items;
-        renderItems();
-        showMessage('Elemento eliminado de la lista.', false);
-      }).withFailureHandler(error => showMessage(error.message, true)).deleteItem(rowNumber);
-    }
-
-    function decreasePantryItem(rowNumber) {
-      google.script.run.withSuccessHandler(items => {
-        allItems = items;
-        renderItems();
-        showMessage('Se ha restado una unidad de la despensa.', false);
-      }).withFailureHandler(error => showMessage(error.message, true))
-        .decreasePantryQuantity(rowNumber);
-    }
-
-    function savePurchase(rowNumber, purchased) {
-      google.script.run.withSuccessHandler(items => {
-        allItems = items;
-        renderItems();
-        showMessage(Number(purchased) ? 'Compra guardada y despensa actualizada.' : 'No se han cambiado cantidades.', false);
-      }).withFailureHandler(error => showMessage(error.message, true))
-        .savePurchase(rowNumber, Number(purchased));
-    }
-
-    document.getElementById('item-form').addEventListener('submit', event => {
-      event.preventDefault();
-      const form = event.currentTarget;
-      if (!form.reportValidity()) return;
-      const data = Object.fromEntries(new FormData(form));
-      google.script.run.withSuccessHandler(items => {
-        allItems = items;
-        form.reset();
-        renderItems();
-        showMessage('Elemento añadido a la lista.', false);
-      }).withFailureHandler(error => showMessage(error.message, true)).addItem(data);
+    document.getElementById('location-search').addEventListener('click',searchMunicipalities);
+    document.getElementById('location-input').addEventListener('keydown',event=>{
+      if(event.key==='Enter'){event.preventDefault();searchMunicipalities();}
     });
-
-    loadItems();
+    document.getElementById('location-input').addEventListener('input',()=>{
+      if(municipalityIndex)showMunicipalityResults(document.getElementById('location-input').value);
+    });
+    document.getElementById('clear-location').addEventListener('click',()=>{
+      selectedMunicipality=null;localStorage.removeItem(userStorageKey('pantry-location'));
+      document.getElementById('location-input').value='';document.getElementById('location-results').replaceChildren();
+      Object.keys(municipalityHolidays).forEach(key=>delete municipalityHolidays[key]);
+      Object.keys(holidayRequests).forEach(key=>delete holidayRequests[key]);
+      renderLocationStatus();renderCalendar();
+    });
+    document.getElementById('style-toggle').addEventListener('click',()=>{
+      styleMode=styleMode==='flat'?'aero':'flat';
+      localStorage.setItem('pantry-style',styleMode);updateStyleButton();
+    });    document.getElementById('language-toggle').addEventListener('click',()=>{
+      language=language==='es'?'en':'es';localStorage.setItem('pantry-language',language);applyLanguage();
+    });
+    document.getElementById('theme-toggle').addEventListener('click',()=>{
+      document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';
+      localStorage.setItem('pantry-theme',document.documentElement.dataset.theme);updateThemeButton();
+    });
+    function finishAppLogout(){
+      allItems=[];userStoragePrefix='';selectedMunicipality=null;calendarMarks={};
+      Object.keys(municipalityHolidays).forEach(key=>delete municipalityHolidays[key]);
+      Object.keys(holidayRequests).forEach(key=>delete holidayRequests[key]);
+      document.getElementById('account-email').textContent='';
+      document.getElementById('location-input').value='';
+      document.getElementById('location-results').replaceChildren();
+      document.getElementById('application').hidden=true;
+      document.getElementById('login-screen').hidden=false;
+      document.getElementById('login-message').textContent='';
+      document.getElementById('google-login').disabled=false;
+      document.querySelectorAll('.view').forEach(view=>{view.hidden=view.id!=='shopping-view';});
+      document.querySelectorAll('.nav-button').forEach(nav=>nav.classList.toggle('active',nav.dataset.view==='shopping-view'));
+    }
+    document.getElementById('logout-button').addEventListener('click',()=>{
+      const sessionToken=appSessionToken;
+      appSessionToken=null;
+      if(sessionToken)google.script.run.withSuccessHandler(finishAppLogout).withFailureHandler(finishAppLogout).endGoogleSession(sessionToken);
+      else finishAppLogout();
+    });
+    document.getElementById('previous-month').addEventListener('click',()=>{calendarDate.setMonth(calendarDate.getMonth()-1);renderCalendar();});
+    document.getElementById('next-month').addEventListener('click',()=>{calendarDate.setMonth(calendarDate.getMonth()+1);renderCalendar();});
+    document.getElementById('item-form').addEventListener('submit',event=>{
+      event.preventDefault();const form=event.currentTarget;if(!form.reportValidity())return;
+      const data=Object.fromEntries(new FormData(form));
+      google.script.run.withSuccessHandler(items=>{allItems=items;form.reset();renderItems();showMessage(t('added'),false);})
+        .withFailureHandler(error=>showMessage(error.message,true)).addItem(data,appSessionToken);
+    });
+    document.documentElement.dataset.theme=styleMode==='aero'?'light':(localStorage.getItem('pantry-theme')||'light');
+    document.documentElement.dataset.style=styleMode;
+    document.querySelectorAll('#login-screen [data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n);});
+    document.getElementById('google-login').addEventListener('click',event=>{
+      const button=event.currentTarget,status=document.getElementById('login-message');
+      button.disabled=true;status.textContent=language==='es'?'Conectando con Google…':'Connecting to Google…';
+      google.script.run.withSuccessHandler(workspace=>{
+        appSessionToken=workspace.sessionToken;
+        userStoragePrefix='shopping-pantry:'+encodeURIComponent(workspace.email)+':';
+        selectedMunicipality=null;calendarMarks={};
+        try { selectedMunicipality=JSON.parse(localStorage.getItem(userStorageKey('pantry-location'))||'null'); } catch(e) { selectedMunicipality=null; }
+        try { calendarMarks=JSON.parse(localStorage.getItem(userStorageKey('shopping-calendar'))||'{}'); } catch(e) { calendarMarks={}; }
+        allItems=workspace.items||[];
+        document.getElementById('account-email').textContent=workspace.email;
+        document.getElementById('login-screen').hidden=true;
+        document.getElementById('application').hidden=false;
+        button.disabled=false;
+        applyLanguage();
+      }).withFailureHandler(error=>{
+        status.textContent=error.message||t('loadError');button.disabled=false;
+      }).startGoogleSession();
+    });
   </script>
 </body>
 </html>
-
-
-
-
