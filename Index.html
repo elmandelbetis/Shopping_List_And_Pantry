@@ -33,6 +33,7 @@
     :root[data-style=aero] .icon-button{border-radius:50%;width:44px;padding:.5rem;color:var(--green);background:var(--glass-soft);border:1px solid var(--glass-border)}
     :root[data-style=aero] #language-toggle,:root[data-style=aero] #style-toggle,:root[data-style=aero] #logout-button{width:auto;border-radius:999px}
     :root[data-style=aero] #logout-button{min-width:44px;padding:.5rem .85rem}
+    :root[data-style=aero] #background-open{width:auto;border-radius:999px}
     :root[data-style=aero] .nav-button{border-radius:999px}
     :root[data-style=aero] input,:root[data-style=aero] select{backdrop-filter:blur(10px)}
     :root:not([data-theme=dark]) .calendar-head .icon-button{color:var(--green)}
@@ -113,6 +114,21 @@
     .login-message{min-height:1.5rem;color:var(--red)}
     #application[hidden],#login-screen[hidden]{display:none}
     .account-email{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.85rem}
+    .background-dialog{width:min(720px,calc(100vw - 2rem));max-width:720px;max-height:calc(100vh - 2rem);overflow:auto;padding:0;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:0 18px 60px #10203055}
+    .background-dialog::backdrop{background:#10203080;backdrop-filter:blur(4px)}
+    .background-dialog-content{padding:1.25rem}
+    .background-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem}
+    .background-dialog-head h2{margin:0}
+    .background-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:.75rem}
+    .background-option{display:grid;grid-template-rows:88px auto;gap:.45rem;min-height:128px;padding:.5rem;color:var(--text);background:var(--surface);border:1px solid var(--border);text-align:left}
+    .background-option[aria-pressed=true]{border:2px solid var(--green);box-shadow:0 0 0 2px color-mix(in srgb,var(--green) 18%,transparent)}
+    :root[data-style=aero] .background-option{color:var(--text);background:var(--surface);text-shadow:none}
+    .background-swatch{display:block;width:100%;height:88px;border-radius:8px;background-size:cover;background-position:center}
+    .background-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem;margin-top:1rem}
+    .background-upload-label{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:.55rem .8rem;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:9px;font-weight:700;cursor:pointer}
+    .background-upload-label input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+    .background-help{margin:.75rem 0 0;color:var(--muted);font-size:.9rem}
+    .background-status{min-height:1.5rem;margin:.5rem 0 0;color:var(--muted)}
     .dot.can{background:var(--day-can-strong,var(--green))}.dot.cannot{background:var(--red)}
     @media(max-width:1050px){.top-cards{grid-template-columns:1fr 1fr}form{grid-template-columns:1fr 1fr}}
     @media(max-width:850px){.app-shell{grid-template-columns:190px minmax(0,1fr)}.top-cards{grid-template-columns:1fr}.top-cards .panel{min-height:auto}.table-scroll{height:380px}}
@@ -164,8 +180,27 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"></path><path d="M3 9h18M7 6.5h.01M10 6.5h.01"></path></svg>
         <span id="style-label">Flat</span>
       </button>
+      <button id="background-open" class="icon-button" type="button" aria-label="Cambiar fondo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m21 15-5-5L5 20"></path></svg>
+        <span class="button-label" data-i18n="backgroundTitle">Fondo</span>
+      </button>
     </div>
   </header>
+  <dialog id="background-dialog" class="background-dialog" aria-labelledby="background-dialog-title">
+    <div class="background-dialog-content">
+      <div class="background-dialog-head">
+        <h2 id="background-dialog-title" data-i18n="backgroundTitle">Fondo</h2>
+        <button id="background-close" type="button" class="icon-button" aria-label="Cerrar">×</button>
+      </div>
+      <div id="background-options" class="background-grid"></div>
+      <div class="background-actions">
+        <label class="background-upload-label"><span data-i18n="backgroundUpload">Examinar dispositivo</span><input id="background-upload" type="file" accept="image/*"></label>
+        <button id="background-reset" type="button" data-i18n="backgroundReset">Fondo predeterminado</button>
+      </div>
+      <p class="background-help" data-i18n="backgroundHelp">Las imágenes propias se guardan en este navegador para esta cuenta.</p>
+      <p id="background-status" class="background-status" role="status" aria-live="polite"></p>
+    </div>
+  </dialog>
   <div class="app-shell">
     <aside class="sidebar">
       <nav class="nav-menu" aria-label="Secciones">
@@ -264,6 +299,7 @@
         appTitle:'Despensa del hogar',appSubtitle:'Lista de compra e inventario',navShopping:'Compra',navPantry:'Despensa',navCalendar:'Calendario',
         loginTitle:'Despensa del hogar',loginDescription:'Inicia sesión con tu cuenta de Google para abrir tu lista privada.',
         googlePasswordNote:'Google gestiona tu contraseña; esta aplicación nunca te la pedirá.',googleSessionNote:'Cerrar sesión aquí no cierra tu cuenta de Google; al volver, Google puede reconocerla automáticamente.',googleLogin:'Entrar con Google',logout:'Cerrar sesión',
+        backgroundTitle:'Fondo',backgroundDefault:'Predeterminado',backgroundOcean:'Océano',backgroundBotanical:'Botánico',backgroundSunset:'Atardecer',backgroundLavender:'Lavanda',backgroundCustom:'Imagen propia',backgroundUpload:'Examinar dispositivo',backgroundReset:'Fondo predeterminado',backgroundHelp:'Las imágenes propias se guardan en este navegador para esta cuenta.',backgroundChosen:'Fondo actualizado.',backgroundUploadError:'No se pudo cargar la imagen. Prueba con otro archivo.',backgroundTooLarge:'La imagen supera el límite de 10 MB.',backgroundStorageError:'No hay espacio suficiente en el navegador para guardar esta imagen.',
         addTitle:'Añadir a la lista',productLabel:'Elemento',quantityLabel:'Cantidad',categoryLabel:'Categoría',chooseCategory:'Elige una categoría',
         addButton:'Añadir elemento',shoppingTitle:'Lista de la compra',purchasedHeader:'Comprados',
         actionHeader:'Acción',pantryTitle:'Inventario de la despensa',consumeHeader:'Consumir',
@@ -279,6 +315,7 @@
         appTitle:'Home pantry',appSubtitle:'Shopping list and inventory',navShopping:'Shopping',navPantry:'Pantry',navCalendar:'Calendar',
         loginTitle:'Home pantry',loginDescription:'Sign in with your Google account to open your private list.',
         googlePasswordNote:'Google manages your password; this app will never ask for it.',googleSessionNote:'Signing out here does not sign you out of Google; it may recognize your account next time.',googleLogin:'Sign in with Google',logout:'Sign out',
+        backgroundTitle:'Background',backgroundDefault:'Default',backgroundOcean:'Ocean',backgroundBotanical:'Botanical',backgroundSunset:'Sunset',backgroundLavender:'Lavender',backgroundCustom:'Custom image',backgroundUpload:'Browse device',backgroundReset:'Default background',backgroundHelp:'Your own images are saved in this browser for this account.',backgroundChosen:'Background updated.',backgroundUploadError:'Could not load the image. Try another file.',backgroundTooLarge:'The image is larger than the 10 MB limit.',backgroundStorageError:'There is not enough browser storage to save this image.',
         addTitle:'Add to shopping list',productLabel:'Item',quantityLabel:'Quantity',categoryLabel:'Category',chooseCategory:'Choose a category',
         addButton:'Add item',shoppingTitle:'Shopping list',purchasedHeader:'Purchased',
         actionHeader:'Action',pantryTitle:'Pantry inventory',consumeHeader:'Use',
@@ -302,6 +339,14 @@
     let selectedPalette = localStorage.getItem('pantry-palette') || 'blue';
     let userStoragePrefix = '';
     function userStorageKey(key){return userStoragePrefix+key;}
+    let activeBackground = {type:'preset',id:'default'};
+    const backgroundPresets = [
+      {id:'default',label:'backgroundDefault',image:'linear-gradient(135deg,#f3f7fb,#e5eef7)'},
+      {id:'ocean',label:'backgroundOcean',image:'radial-gradient(ellipse at 18% 18%,#b5e7ee 0,transparent 42%),radial-gradient(ellipse at 82% 78%,#81b5dc 0,transparent 48%),linear-gradient(135deg,#e5f4f6,#b7d3e8)'},
+      {id:'botanical',label:'backgroundBotanical',image:'radial-gradient(ellipse at 20% 20%,#c6dfbd 0,transparent 40%),radial-gradient(ellipse at 85% 75%,#9fc9a9 0,transparent 45%),linear-gradient(135deg,#edf3df,#c9ddc3)'},
+      {id:'sunset',label:'backgroundSunset',image:'radial-gradient(ellipse at 78% 20%,#ffe0a6 0,transparent 42%),radial-gradient(ellipse at 15% 80%,#e8a6ad 0,transparent 46%),linear-gradient(135deg,#f7d8c0,#e9bed2)'},
+      {id:'lavender',label:'backgroundLavender',image:'radial-gradient(ellipse at 18% 20%,#e8d9f7 0,transparent 43%),radial-gradient(ellipse at 83% 75%,#c3b0e1 0,transparent 48%),linear-gradient(135deg,#f2eafb,#d9ccef)'}
+    ];
     let selectedMunicipality = null;
     let municipalityIndex = null, municipalityIndexLoading = false;
     const municipalityHolidays = {}, holidayRequests = {};
@@ -331,9 +376,12 @@
       document.getElementById('previous-month').setAttribute('aria-label', language === 'es' ? 'Mes anterior' : 'Previous month');
       document.getElementById('next-month').setAttribute('aria-label', language === 'es' ? 'Mes siguiente' : 'Next month');
       document.getElementById('logout-button').setAttribute('aria-label',t('logout'));
+      document.getElementById('background-open').setAttribute('aria-label',t('backgroundTitle'));
+      document.getElementById('background-close').setAttribute('aria-label',language==='es'?'Cerrar':'Close');
       updateThemeButton();
       renderItems();
       renderCalendar();
+      renderBackgroundOptions();
     }
 
     const palettes = {
@@ -378,6 +426,71 @@
       const page=backgrounds[selectedPalette];root.style.setProperty('--bg',page[variant]);
       root.style.setProperty('--aero-bg1',page.aero[0]);root.style.setProperty('--aero-bg2',page.aero[1]);root.style.setProperty('--aero-bg3',page.aero[2]);
       document.getElementById('palette-select').value=selectedPalette;
+    }
+    function applyAppBackground(setting) {
+      activeBackground=setting&&setting.type==='custom'&&typeof setting.data==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(setting.data)
+        ? {type:'custom',data:setting.data}
+        : {type:'preset',id:backgroundPresets.some(item=>item.id===setting?.id)?setting.id:'default'};
+      const body=document.body;
+      body.style.backgroundImage='';body.style.backgroundSize='';body.style.backgroundPosition='';body.style.backgroundRepeat='';body.style.backgroundAttachment='';
+      if(activeBackground.type==='custom') body.style.backgroundImage='url("'+activeBackground.data+'")';
+      else if(activeBackground.id!=='default') body.style.backgroundImage=backgroundPresets.find(item=>item.id===activeBackground.id).image;
+      if(activeBackground.type==='custom'||activeBackground.id!=='default'){
+        body.style.backgroundSize='cover';body.style.backgroundPosition='center';body.style.backgroundRepeat='no-repeat';body.style.backgroundAttachment='fixed';
+      }
+      renderBackgroundOptions();
+    }
+    function renderBackgroundOptions() {
+      const container=document.getElementById('background-options');
+      if(!container)return;
+      container.replaceChildren();
+      const options=backgroundPresets.map(item=>({...item,custom:false}));
+      if(activeBackground.type==='custom') options.push({id:'custom',label:'backgroundCustom',image:'url("'+activeBackground.data+'")',custom:true});
+      options.forEach(item=>{
+        const button=document.createElement('button');button.type='button';button.className='background-option';
+        const selected=item.custom?activeBackground.type==='custom':activeBackground.type==='preset'&&activeBackground.id===item.id;
+        button.setAttribute('aria-pressed',String(selected));
+        const swatch=document.createElement('span');swatch.className='background-swatch';swatch.style.backgroundImage=item.image;
+        const label=document.createElement('span');label.textContent=t(item.label);
+        button.append(swatch,label);
+        button.addEventListener('click',()=>{
+          if(item.custom)return;
+          const setting={type:'preset',id:item.id};
+          try{localStorage.setItem(userStorageKey('pantry-background'),JSON.stringify(setting));}
+          catch(error){document.getElementById('background-status').textContent=t('backgroundStorageError');return;}
+          applyAppBackground(setting);document.getElementById('background-status').textContent=t('backgroundChosen');
+        });
+        container.append(button);
+      });
+    }
+    function loadUserBackground() {
+      let setting={type:'preset',id:'default'};
+      try{setting=JSON.parse(localStorage.getItem(userStorageKey('pantry-background'))||'{"type":"preset","id":"default"}');}
+      catch(error){setting={type:'preset',id:'default'};}
+      applyAppBackground(setting);
+    }
+    function storeUserBackground(setting,storagePrefix=userStoragePrefix) {
+      try{localStorage.setItem(storagePrefix+'pantry-background',JSON.stringify(setting));}
+      catch(error){document.getElementById('background-status').textContent=t('backgroundStorageError');return false;}
+      if(storagePrefix!==userStoragePrefix)return false;
+      applyAppBackground(setting);document.getElementById('background-status').textContent=t('backgroundChosen');return true;
+    }
+    function resizeImageFile(file) {
+      return new Promise((resolve,reject)=>{
+        const objectUrl=URL.createObjectURL(file),image=new Image();
+        image.onload=()=>{
+          URL.revokeObjectURL(objectUrl);
+          if(!image.naturalWidth||!image.naturalHeight){reject(new Error('dimensions'));return;}
+          const scale=Math.min(1,1920/image.width,1080/image.height),canvas=document.createElement('canvas');
+          canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+          const context=canvas.getContext('2d');
+          if(!context){reject(new Error('canvas'));return;}
+          context.drawImage(image,0,0,canvas.width,canvas.height);
+          try{resolve(canvas.toDataURL('image/jpeg',.82));}catch(error){reject(error);}
+        };
+        image.onerror=()=>{URL.revokeObjectURL(objectUrl);reject(new Error('image'));};
+        image.src=objectUrl;
+      });
     }
     function updateThemeButton() {
       const button=document.getElementById('theme-toggle'),isAero=styleMode==='aero';
@@ -631,8 +744,24 @@
       document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';
       localStorage.setItem('pantry-theme',document.documentElement.dataset.theme);updateThemeButton();
     });
+    const backgroundDialog=document.getElementById('background-dialog');
+    document.getElementById('background-open').addEventListener('click',()=>{document.getElementById('background-status').textContent='';renderBackgroundOptions();backgroundDialog.showModal();});
+    document.getElementById('background-close').addEventListener('click',()=>backgroundDialog.close());
+    backgroundDialog.addEventListener('click',event=>{if(event.target===backgroundDialog)backgroundDialog.close();});
+    document.getElementById('background-reset').addEventListener('click',()=>storeUserBackground({type:'preset',id:'default'}));
+    document.getElementById('background-upload').addEventListener('change',async event=>{
+      const file=event.target.files&&event.target.files[0];event.target.value='';if(!file)return;
+      const ownerPrefix=userStoragePrefix;
+      const status=document.getElementById('background-status');
+      if(file.size>10*1024*1024){status.textContent=t('backgroundTooLarge');return;}
+      if(!file.type.startsWith('image/')){status.textContent=t('backgroundUploadError');return;}
+      status.textContent=language==='es'?'Cargando imagen…':'Loading image…';
+      try{const data=await resizeImageFile(file);if(ownerPrefix===userStoragePrefix&&appSessionToken)storeUserBackground({type:'custom',data},ownerPrefix);}
+      catch(error){if(ownerPrefix===userStoragePrefix)status.textContent=t('backgroundUploadError');}
+    });
     function finishAppLogout(){
       allItems=[];userStoragePrefix='';selectedMunicipality=null;calendarMarks={};
+      applyAppBackground({type:'preset',id:'default'});
       Object.keys(municipalityHolidays).forEach(key=>delete municipalityHolidays[key]);
       Object.keys(holidayRequests).forEach(key=>delete holidayRequests[key]);
       document.getElementById('account-email').textContent='';
@@ -671,6 +800,7 @@
         selectedMunicipality=null;calendarMarks={};
         try { selectedMunicipality=JSON.parse(localStorage.getItem(userStorageKey('pantry-location'))||'null'); } catch(e) { selectedMunicipality=null; }
         try { calendarMarks=JSON.parse(localStorage.getItem(userStorageKey('shopping-calendar'))||'{}'); } catch(e) { calendarMarks={}; }
+        loadUserBackground();
         allItems=workspace.items||[];
         document.getElementById('account-email').textContent=workspace.email;
         document.getElementById('login-screen').hidden=true;

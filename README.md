@@ -1,65 +1,50 @@
-# Despensa y lista de la compra
+# Despensa del hogar
 
-Aplicación web para organizar la compra del hogar y controlar las cantidades disponibles en la despensa. Está construida como una práctica de 2.º de SMR con Google Apps Script, HTML, CSS y JavaScript sin frameworks ni bibliotecas externas. Google Sheets almacena los datos.
+Aplicación web para gestionar rápidamente la lista de la compra, la despensa y un calendario de compras. Está construida con Google Apps Script, Google Sheets, HTML, CSS y JavaScript, sin frameworks ni bibliotecas externas.
 
 ## Funcionalidades
 
-- **Diseño adaptable:** las tarjetas de formulario, lista de compra e inventario se reorganizan para pantallas pequeñas.
-- **Modo claro y oscuro:** el botón de la cabecera alterna los temas y guarda la preferencia en el navegador.
-- **Añadir productos:** formulario con nombre, cantidad y categoría. Valida los campos y la cantidad.
-- **Categorías:** Comida, Limpieza, Cuidado Personal, Electricidad y Electrónica, Bricolaje, Jardinería, Mecánica, Otros, y Salud y productos farmacéuticos.
-- **Ordenar la lista:** pulsar las cabeceras ordena por elemento, cantidad o categoría. Un segundo clic invierte el orden.
-- **Registrar compras:** permite indicar las unidades compradas. Al guardar, pasan a la despensa; si quedan unidades pendientes, el producto permanece en la lista.
-- **Eliminar de la lista:** permite descartar un producto que ya no se desea comprar.
-- **Controlar el inventario:** el botón −1 resta una unidad. Al llegar a cero, el producto permanece en la despensa y aparece un aviso rojo para volver a comprar.
-- **Mensajes de estado:** comunica el resultado de las operaciones y los errores.
-- **Persistencia:** los datos se leen y guardan en Google Sheets.
-- **Cerrar sesión:** revoca el token temporal de la aplicación y vuelve a la pantalla de acceso sin borrar los datos.
+- **Acceso con Google:** la aplicación muestra la pantalla de inicio de sesión hasta que el usuario entra con su cuenta de Google. Google gestiona la autenticación y la contraseña; la aplicación no solicita ni almacena contraseñas propias.
+- **Datos personales por usuario:** al entrar por primera vez, se crea una copia personal de la hoja de datos en el Drive del usuario. La lista de la compra y la despensa se guardan en esa hoja. El municipio y las marcas del calendario se guardan localmente asociados a la cuenta.
+- **Lista de la compra:** añadir productos con cantidad y categoría, ordenarlos por nombre, cantidad o categoría, registrar las unidades compradas y eliminar productos. Al registrar una compra, las unidades pasan a la despensa y las cantidades pendientes permanecen en la lista.
+- **Despensa:** consultar el inventario y restar una unidad cuando se consume. Al llegar a cero, el producto queda identificado como pendiente de volver a comprar.
+- **Calendario:** marcar cada día como disponible, no disponible o sin planificar. Se muestran festivos nacionales y, si se elige un municipio, los festivos locales disponibles para esa zona.
+- **Búsqueda de municipios:** buscar municipios españoles y seleccionar uno para consultar los festivos de la zona.
+- **Personalización visual:** elegir entre las paletas azul, morado, rojo, naranja y turquesa; usar el estilo Flat o Aero Glass y cambiar entre tema claro y oscuro cuando el estilo lo permite.
+- **Fondos:** elegir fondos prediseñados o cargar una imagen del dispositivo. La imagen se comprime y se guarda en el navegador asociada a la cuenta, por lo que no se sincroniza con otros dispositivos.
+- **Idioma:** cambiar la interfaz entre español e inglés.
+- **Cierre de sesión:** salir de la aplicación y volver a la pantalla de acceso. Esto no cierra la sesión de Google del navegador.
+- **Diseño adaptable:** la interfaz se reorganiza para funcionar en pantallas pequeñas y grandes.
 
-## Estructura de la hoja
+La aplicación no ofrece precios estimados ni calcula el coste de la lista.
 
-La pestaña de Google Sheets debe llamarse **Items** y tener una fila de encabezados con estas columnas, en este orden:
+## Hoja de cálculo
+
+La hoja debe contener una pestaña llamada **Items** con estos encabezados en la primera fila:
 
 | Columna | Contenido |
 | --- | --- |
 | Product | Nombre del producto |
-| Quantity | Unidades disponibles o pendientes |
-| Category | Categoría |
-| Estimated price | Columna antigua, ignorada por la aplicación |
-| Status | Shopping para la lista o Pantry para la despensa |
+| Quantity | Unidades pendientes o disponibles |
+| Category | Categoría del producto |
+| Estimated price | Columna heredada, conservada por compatibilidad e ignorada por la aplicación |
+| Status | `Shopping` para la lista o `Pantry` para la despensa |
 
-La fila 1 contiene los encabezados. La aplicación asigna el estado al guardar productos y lo usa para separar la lista del inventario.
+La aplicación utiliza la columna Status para separar los productos de la lista y del inventario. La columna Estimated price ya no se muestra ni se utiliza.
 
 ## Archivos
 
-- **Código.js:** servidor de Apps Script. Sirve la página, valida operaciones y lee o modifica filas de la hoja.
-- **Index.html:** interfaz, estilos, modo oscuro y lógica del navegador.
-- **.clasp.json:** configuración de clasp del proyecto existente.
-- **appsscript.json:** configuración del runtime de Apps Script y zona horaria.
-
-## Cuentas Google y copias personales
-
-La aplicación identifica al usuario mediante su cuenta Google. Google gestiona la contraseña; la aplicación nunca la solicita ni la almacena. En la primera entrada se crea una copia vacía de la pestaña Items en la raíz del Drive de esa cuenta. Las operaciones de lectura y escritura se ejecutan como el usuario conectado y usan su copia personal. El municipio elegido y las marcas del calendario se aíslan por cuenta en ese navegador. Al cerrar sesión se revoca la sesión temporal de la aplicación; la sesión de Google del navegador puede seguir activa y Google podría reconocer la cuenta al volver.
-
-La columna antigua Estimated price se conserva en las hojas para compatibilidad con la plantilla original. La aplicación ya no la lee ni la muestra; las filas nuevas la dejan vacía.
+- **Código.js:** servidor de Apps Script. Sirve la interfaz, gestiona la autenticación, crea las copias personales y lee o modifica los datos de la hoja.
+- **Index.html:** interfaz, estilos, traducciones y lógica del navegador.
+- **.clasp.json:** configuración de clasp del proyecto.
+- **appsscript.json:** configuración del runtime de Apps Script y la zona horaria.
 
 ## Configuración y despliegue
 
-1. Comprueba que `ID_HOJA` en Código.js identifica una hoja con la pestaña Items y encabezados Product, Quantity, Category, Estimated price y Status.
-2. Desde el editor de Apps Script, selecciona y ejecuta `initializeUserTemplate` una vez como propietario. Crea y comparte una copia vacía de Items como plantilla de solo lectura; elimina las demás pestañas y borra todas las filas de datos antes de compartirla.
-3. Si utilizas clasp, sube los archivos al proyecto con `clasp push`.
-4. Despliega como Aplicación web con **Ejecutar como: usuario que accede** y acceso para **cualquier usuario con cuenta de Google** (`ANYONE`), no para usuarios anónimos (`ANYONE_ANONYMOUS`). Así Google solicita iniciar sesión antes de cargar la aplicación. Cada usuario autoriza los permisos de Google solicitados.
-5. Abre la URL del despliegue e inicia sesión con Google. La primera entrada crea su hoja personal; las siguientes reutilizan esa copia.
+1. Comprueba que `ID_HOJA` en Código.js identifica la hoja original con la pestaña Items y los encabezados indicados arriba.
+2. Desde el editor de Apps Script, ejecuta `initializeUserTemplate` como propietario una vez. La función prepara la plantilla vacía que se copiará al Drive de cada usuario.
+3. Si utilizas clasp, sube los archivos con `clasp push`.
+4. Despliega como aplicación web con **Ejecutar como: usuario que accede** y acceso para usuarios con cuenta de Google (`ANYONE`), no para usuarios anónimos (`ANYONE_ANONYMOUS`).
+5. Abre la URL del despliegue e inicia sesión con Google. Cada usuario autoriza los permisos solicitados; su primera entrada crea su hoja personal y las siguientes usan esa copia.
 
-La plantilla compartida no contiene datos personales. Cada usuario es propietario de su propia copia y controla si la comparte desde Drive. La interfaz llama al servidor con `google.script.run` y no utiliza contraseñas propias de la aplicación. Como se solicita acceso a Drive, las cuentas externas al dominio del propietario pueden ver una advertencia de aplicación sin verificar hasta configurar la verificación OAuth de Google.
-
-Apps Script no admite bien varias cuentas Google abiertas a la vez en el mismo navegador. Para usar una cuenta distinta, cambia de cuenta antes de abrir la aplicación o abre una ventana privada e inicia sesión allí solo con la cuenta deseada.
-
-## Uso
-
-1. Escribe un elemento, indica su cantidad y selecciona una categoría.
-2. Añádelo a la lista y pulsa las cabeceras para ordenarla.
-3. Después de comprar, selecciona cuántas unidades se compraron y pulsa Guardar.
-4. En la despensa, pulsa −1 cada vez que consumas una unidad.
-5. Elimina de la lista los elementos que ya no quieras comprar.
-
+Cada usuario controla su archivo desde Google Drive y puede decidir si lo comparte. El fondo personalizado y el municipio se guardan en el almacenamiento local del navegador, separados por cuenta, y no forman parte de la hoja de cálculo. Apps Script puede reconocer automáticamente una sesión de Google ya abierta en el navegador; para usar otra cuenta, selecciona esa cuenta antes de abrir la aplicación o usa una ventana privada.
